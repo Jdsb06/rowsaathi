@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="midnight">#102035</color>
+    <color name="midnight_raised">#1A2E48</color>
+    <color name="warm_white">#FAF9F4</color>
+    <color name="mint">#74E5BD</color>
+    <color name="amber">#FFD266</color>
+    <color name="muted">#B8C2D1</color>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original mark: a bracket spanning one row of a board. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#5574E5BD" android:pathData="M30,40h48v4h-48z M30,64h48v4h-48z" />
+    <path android:fillColor="#FAF9F4" android:pathData="M30,52h48v5h-48z" />
+    <path android:strokeColor="#74E5BD" android:strokeWidth="4" android:fillColor="#00000000"
+        android:pathData="M34,46 L28,46 L28,63 L34,63 M74,46 L80,46 L80,63 L74,63" />
+</vector>

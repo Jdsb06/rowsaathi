@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RowSaathi</string>
+    <string name="train_label">Train number</string>
+    <string name="train_hint">5 digits</string>
+    <string name="scan">Scan board</string>
+    <string name="stop">Stop</string>
+    <string name="safety_note">Stand still, away from platform edges. Reads only what the board shows now. Confirm changes with staff.</string>
+    <string name="camera_needed">Camera permission is needed to read the board. Nothing leaves this phone.</string>
+    <string name="grant">Allow camera</string>
+    <string name="preview_desc">Camera view of the display board</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RowSaathi" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/mint</item>
+        <item name="colorOnPrimary">@color/midnight</item>
+        <item name="colorSecondary">@color/amber</item>
+        <item name="android:colorBackground">@color/midnight</item>
+        <item name="colorSurface">@color/midnight_raised</item>
+        <item name="colorOnSurface">@color/warm_white</item>
+        <item name="android:windowBackground">@color/midnight</item>
+        <item name="android:statusBarColor">@color/midnight</item>
+        <item name="android:navigationBarColor">@color/midnight</item>
+    </style>
+</resources>

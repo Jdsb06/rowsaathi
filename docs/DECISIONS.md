@@ -1,0 +1,32 @@
+# Architecture decisions
+
+Dated, short ADRs. Newest last. Each records what we chose, why, and what would make us revisit it.
+
+## ADR-001 · Single-module native Kotlin app with Android Views (2026-12-16)
+- **Choice:** one `:app` Gradle module, one Activity, XML Views + `PreviewView`. Pure-Kotlin decision logic in `org.rowsaathi.core` with no Android types, so it is JVM-unit-testable and replayable.
+- **Why:** four build days, one developer. Compose and multi-module add build time and surface without changing what the judges can verify. The risky part is the matcher, not the UI.
+- **Revisit if:** the UI work becomes the bottleneck.
+
+## ADR-002 · Toolchain pins (2026-12-16)
+- AGP **9.5.3** (latest stable on Google Maven on 2026-12-16; its documented minimum Gradle is 9.6.0) with built-in Kotlin support, Gradle **9.6.0** (wrapper SHA-256 pinned), JDK 25 host, Java/Kotlin target 17.
+- compileSdk/targetSdk **36**, minSdk **26** (ML Kit needs ≥21/23; 26 gives adaptive icons and keeps the test matrix small).
+- CameraX **1.7.0**, ML Kit `com.google.mlkit:text-recognition` **16.0.1** (bundled model). AndroidX libraries pinned one minor behind latest to avoid compileSdk 37 requirements.
+- **Revisit if:** a dependency forces compileSdk 37, or the finale phone needs a different minSdk.
+
+## ADR-003 · Bundled ML Kit Latin recogniser, not the Play-Services variant (2026-12-16)
+- **Choice:** `com.google.mlkit:text-recognition` (model inside the APK, ~+4–5 MB per ABI) instead of `play-services-mlkit-text-recognition` (downloaded model).
+- **Why:** the app must work on first launch in airplane mode. The downloaded variant can fail until Play Services fetches the model.
+- **Caveat:** ML Kit is a proprietary Google SDK under the ML Kit terms; it may send usage metrics. "Offline inference" ≠ "zero network traffic" (see PRIVACY.md).
+
+## ADR-004 · Landscape-locked scanning screen, 16:9 streams, FIT_CENTER preview (2026-12-16)
+- **Choice:** the Activity is landscape; Preview and ImageAnalysis use the same 16:9 resolution selector (~1280×720) and the preview is FIT_CENTER.
+- **Why:** boards are wide; landscape puts more pixels across the row. With matching aspect ratios and no cropping, analysis-image coordinates map to the screen with one scale + offset, which keeps the overlay honest (what we draw is exactly what OCR saw).
+- **Revisit if:** user testing shows portrait is needed (then map through CameraX `CoordinateTransform`).
+
+## ADR-005 · Gated analysis: one OCR call in flight, ≥200 ms between accepted frames (2026-12-16)
+- **Choice:** `STRATEGY_KEEP_ONLY_LATEST`; frames arriving while OCR is busy or <200 ms after the last accepted frame are closed immediately without converting to bitmaps. Upright bitmaps are only produced when the strip reread needs them.
+- **Why:** bounded CPU and memory, and the three frames used for consensus are genuinely separate in time.
+
+## ADR-006 · Project location and repository (2026-12-16)
+- The brief named `…/Hackathons/iqoo/`; that folder does not exist. Research files live in `…/Hackathons/iqoo_hackathon/` (proposal PDF, decision record, prompts, final review). The repo is a dedicated subfolder `iqoo_hackathon/RowSaathi`; the research folder itself is **not** versioned and none of the private prompts/reviews are committed.
+- GitHub: private `Jdsb06/rowsaathi`. Licence: all rights reserved until the team decides (see LICENSE).
