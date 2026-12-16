@@ -54,6 +54,14 @@ class PairMatcherTest {
         assertEquals("12627" to "6", pair(Boards.frame(headers = listOf("Train", "Destination", "Time", "Pf")), "12627"))
     }
 
+    @Test fun headerAliasesAccepted() {
+        assertEquals("12627" to "6", pair(Boards.frame(headers = listOf("TRAIN", "DEST", "DEP", "P.F.")), "12627"))
+        assertEquals("12627" to "6", pair(Boards.frame(headers = listOf("Train", "Destination", "Departure", "Platform")), "12627"))
+        // Two PF-like headers are ambiguous.
+        val extra = Token("PLATFORM", Box(600f, 60f, 760f, 94f))
+        assertEquals(Reject.HEADERS_DUPLICATED, reason(Boards.frame(extra = listOf(extra)), "12627"))
+    }
+
     @Test fun destinationDigitsAndTimeAreNeverPlatforms() {
         val rows = Boards.DEFAULT.toMutableList().also { it[1] = it[1].copy(dest = "SECTOR 7", pf = null) }
         assertEquals(Reject.PF_MISSING, reason(Boards.frame(rows), "12627"))

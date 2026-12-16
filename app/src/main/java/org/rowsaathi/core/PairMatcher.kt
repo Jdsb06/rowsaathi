@@ -64,8 +64,8 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
 
     fun layout(frame: OcrFrame): Pair<Layout?, Reject?> {
         if (frame.tokens.isEmpty()) return null to Reject.NO_TEXT
-        fun header(name: String) = frame.tokens.filter { it.text.trim().uppercase() == name }
-        val train = header("TRAIN"); val time = header("TIME"); val pf = header("PF")
+        fun header(names: Set<String>) = frame.tokens.filter { norm(it.text) in names }
+        val train = header(TRAIN_HEADERS); val time = header(TIME_HEADERS); val pf = header(PF_HEADERS)
         if (train.isEmpty() || time.isEmpty() || pf.isEmpty()) return null to Reject.HEADERS_MISSING
         if (train.size > 1 || time.size > 1 || pf.size > 1) return null to Reject.HEADERS_DUPLICATED
         val t = train[0].box; val ti = time[0].box; val p = pf[0].box
@@ -75,7 +75,7 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
         // TIME must sit on the same header line (after tilt correction).
         val predicted = t.centerY + slope * (ti.centerX - t.centerX)
         if (abs(ti.centerY - predicted) > cfg.headerRowTolFraction * t.height) return null to Reject.HEADERS_MISALIGNED
-        val dest = frame.tokens.firstOrNull { it.text.trim().uppercase() == "DESTINATION" }?.box
+        val dest = frame.tokens.firstOrNull { norm(it.text) in DEST_HEADERS }?.box
         val nextAfterTrain = if (dest != null && dest.left > t.left && dest.left < ti.left) dest.left else ti.left
         return Layout(
             trainLeft = t.left, trainTol = cfg.columnTolFraction * (nextAfterTrain - t.left),
@@ -128,6 +128,12 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
         b.right >= f.width - cfg.edgeMarginPx || b.bottom >= f.height - cfg.edgeMarginPx
 
     companion object {
+        /** Header aliases (exact after uppercasing and dropping dots/colons). Body tokens are never normalised. */
+        val TRAIN_HEADERS = setOf("TRAIN", "TRAINNO", "TRNO")
+        val TIME_HEADERS = setOf("TIME", "DEP", "DEPT", "DEPARTURE", "ETD")
+        val PF_HEADERS = setOf("PF", "PLATFORM", "PLAT", "PLT")
+        val DEST_HEADERS = setOf("DESTINATION", "DEST")
+        fun norm(t: String) = t.trim().uppercase().replace(".", "").replace(":", "")
         val TRAIN_ID = Regex("^[0-9]{5}$")
         val PLATFORM = Regex("^[1-9][0-9]?$")
         val TIME = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$")
