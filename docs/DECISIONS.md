@@ -57,3 +57,7 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Choice:** a token is body if its centre lies more than 0.9 header-heights below the header line, evaluated at the token's own x using the header slope. The slope limit is now 0.105 (≈6°).
 - **Evidence:** the sweep went from 0–2.5° correct and 3°+ refused, to 0–5° correct (10/10 each) and 7° refused, with no wrong answers at any setting. The held-out v4 run (new seed base 17000) gave identical results with the old config and the new one (paired): neither changed any outcome on the standard case mix, and both gave 0 wrong answers.
 - **Not changed:** text-size floor. Boards whose digits are about 11 px or less in the 1280×720 frame often fail at header detection (HEADERS_MISSING) and are refused, never answered wrongly.
+
+## ADR-013 · 2× digital zoom toggle (2026-12-17)
+- **Why:** the envelope sweep shows refusals when digits are below about 12 px in the 1280×720 frame. That is likely for a board several metres away. CameraX zoom crops the sensor for preview and analysis together, so OCR sees larger digits.
+- **Choice:** one large toggle, 1× or 2× (clamped to the camera's range). Changing zoom mid-scan restarts the scan, so frames from two zoom levels never mix. Rebinding the camera resets to 1×. Checked on the emulator: no crash, preview zooms. The live effect on a real board is still to be measured.

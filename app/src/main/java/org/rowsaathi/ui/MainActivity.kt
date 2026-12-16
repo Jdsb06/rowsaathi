@@ -42,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private var lastCue: String? = null
     private val ocrTimes = ArrayList<Long>()
     private var lastStripMs = 0L
+    private var zoomed = false
 
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startCamera() else b.permissionPanel.isVisible = true
@@ -77,6 +78,14 @@ class MainActivity : AppCompatActivity() {
         }
         b.scanButton.setOnClickListener { if (scan.state is State.Scanning || scan.state is State.CheckingStrip) cancelScan() else startScan() }
         b.grantButton.setOnClickListener { askCamera.launch(Manifest.permission.CAMERA) }
+        b.zoomButton.setOnClickListener {
+            zoomed = !zoomed
+            val r = camera.setZoom(if (zoomed) 2f else 1f)
+            b.zoomButton.text = getString(if (zoomed) R.string.zoom_out else R.string.zoom_in)
+            b.zoomButton.announceForAccessibility(getString(R.string.zoom_now, "%.1f".format(r)))
+            // A zoom change moves every box: start the scan over rather than mixing frames.
+            if (scan.state !is State.Idle && scan.state !is State.Read && scan.state !is State.Retry) startScan()
+        }
         b.repeatButton.setOnClickListener { (scan.state as? State.Read)?.let { out.say(b.statusText, spoken(it)) } }
 
         if (hasCamera()) startCamera() else askCamera.launch(Manifest.permission.CAMERA)
@@ -86,6 +95,7 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun startCamera() {
+        zoomed = false; b.zoomButton.text = getString(R.string.zoom_in)  // a fresh binding starts at 1×
         b.permissionPanel.isVisible = false
         camera.start(this, b.previewView) { t -> b.statusText.text = getString(R.string.camera_unavailable, t.javaClass.simpleName) }
     }

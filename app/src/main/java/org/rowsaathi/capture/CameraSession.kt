@@ -57,6 +57,19 @@ class CameraSession(
     private val inFlight = AtomicBoolean(false)
     private var lastAcceptedMs = 0L
     private var provider: ProcessCameraProvider? = null
+    private var cam: androidx.camera.core.Camera? = null
+
+    /**
+     * Digital zoom for small or distant boards. Applies to preview and analysis alike, so OCR gets
+     * larger digits. Clamped to what the camera supports. Returns the ratio actually requested.
+     */
+    fun setZoom(ratio: Float): Float {
+        val c = cam ?: return 1f
+        val st = c.cameraInfo.zoomState.value
+        val r = if (st == null) ratio else ratio.coerceIn(st.minZoomRatio, st.maxZoomRatio)
+        c.cameraControl.setZoomRatio(r)
+        return r
+    }
 
     fun start(owner: LifecycleOwner, previewView: PreviewView, onError: (Throwable) -> Unit) {
         val future = ProcessCameraProvider.getInstance(context)
@@ -77,7 +90,7 @@ class CameraSession(
                     .build()
                 analysis.setAnalyzer(executor, ::analyse)
                 p.unbindAll()
-                p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                cam = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (t: Throwable) {
                 onError(t)
             }
