@@ -30,11 +30,12 @@ It describes what the board shows at scan time. It does not predict platforms, d
 |---|---|
 | CameraX preview + analysis (KEEP_ONLY_LATEST, 1 in-flight OCR) | implemented, build-verified |
 | Bundled ML Kit Latin OCR, word boxes overlay, latency readout | implemented, build-verified |
-| Spatial matcher | in progress |
-| Three-frame consensus | planned |
-| Isolated strip reread | planned |
-| Speech + haptics + refusal states | planned |
-| Replay experiment (A/B/C/D) | planned |
+| Spatial matcher (strict geometry, no nearest-number fallback) | implemented, 17 unit + property tests |
+| Three-frame consensus, display-change detection | implemented, unit-tested |
+| Isolated strip reread (ID-derived, deskewed, upscaled) | implemented, unit-tested |
+| Scan state machine (4 s deadline, stale callbacks dropped) | implemented, unit-tested |
+| Speech (offline voice only) + haptics + refusal states | implemented, build-verified; device check pending |
+| Replay experiment (A/B/C/D) | dev set done; frozen test set pending — see [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) |
 
 ## Build
 

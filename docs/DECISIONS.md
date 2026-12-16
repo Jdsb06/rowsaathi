@@ -30,3 +30,16 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 ## ADR-006 · Project location and repository (2026-12-16)
 - The brief named `…/Hackathons/iqoo/`; that folder does not exist. Research files live in `…/Hackathons/iqoo_hackathon/` (proposal PDF, decision record, prompts, final review). The repo is a dedicated subfolder `iqoo_hackathon/RowSaathi`; the research folder itself is **not** versioned and none of the private prompts/reviews are committed.
 - GitHub: private `Jdsb06/rowsaathi`. Licence: all rights reserved until the team decides (see LICENSE).
+
+## ADR-007 · Strip reread is deskewed, upscaled and padded (2026-12-17)
+- **Finding (dev run r1, emulator):** an axis-aligned strip at native resolution caused false refusals: tilted boards made the platform end leave the band (`strip_unsafe`), and isolated single digits in small strips were missed by OCR; strips under 32 px high crashed ML Kit (minimum input size).
+- **Choice:** the band is still centred on the train ID and sized only from train-ID evidence, but it is rotated by the **header** baseline angle (not the platform position), upscaled so digits are ≈40 px tall (×1–3), and padded with board background sampled from the inter-row gap. The crop is clipped to the band so no neighbouring row can leak in.
+- **Invariant kept:** the candidate platform box is only checked for containment; it never moves, rotates or resizes the strip (unit-tested).
+
+## ADR-008 · Frames where the target is not seen skip consensus instead of clearing it (2026-12-17)
+- **Finding (dev r1):** with LED-style blank refresh frames, a strict "any miss clears the streak" rule never reached three votes (flicker case refused).
+- **Choice:** frames rejected as `NO_TEXT` or `TARGET_NOT_FOUND` neither vote nor clear; the 1.6 s window still bounds the streak. Frames that *see* the target but fail a check (PF missing/ambiguous, clipped, skewed…) still clear it, and a different platform for the same train anywhere in the scan still ends it as "display changed".
+- **Risk accepted:** a briefly occluded target row can bridge a streak; votes are never fused across frames, so every vote is still a complete pair from one frame.
+
+## ADR-009 · Experimental protocol freeze (2026-12-17)
+- Configuration tuned only on the **dev** seeds (base 1000, 35 cases). The **test** set (base 5000, 120 cases: 60 answerable, 60 must-refuse) is generated from different seeds and run once on the frozen commit recorded in `bench/results/FROZEN_CONFIG_COMMIT`. Any later change to the core requires a new seed base and is reported as a new run.
