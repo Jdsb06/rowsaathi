@@ -78,13 +78,6 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
-            <ImageView
-                android:id="@+id/stripImage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:adjustViewBounds="true"
-                android:visibility="gone" />
 
             <Button
                 android:id="@+id/repeatButton"
@@ -126,6 +119,19 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no" />
+
+        <!-- The verified row, enlarged from the real camera pixels, shown across the preview. -->
+        <ImageView
+            android:id="@+id/stripImage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:layout_margin="12dp"
+            android:adjustViewBounds="true"
+            android:background="@color/mint"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/debugText"
