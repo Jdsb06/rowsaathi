@@ -80,6 +80,33 @@ Per hazard (correct + correct refusal):
 
 The result matches v2: no wrong answers from C or D, and C and D never disagree.
 
+**v4 (seed base 17000, config after ADR-012, `FROZEN_CONFIG_COMMIT_v4`)**, plus a paired rerun of the same seeds on the v3 config:
+
+| pipe | correct / 60 | wrong (all 120) | false refusals | correct refusals / 60 | mean OCR calls |
+|---|---|---|---|---|---|
+| A | 58 | 48 | 0 | 14 | 1.00 |
+| B | 56 | 8 | 4 | 52 | 1.00 |
+| C | 56 | 0 | 4 | 60 | 4.56 |
+| D | 56 | 0 | 4 | 60 | 5.03 |
+
+The old and new configs produced identical tables on these seeds. The 4 false refusals (2 low contrast, 1 clear, 1 decoy) all ran out of time before three frames agreed.
+
+**Across all held-out runs on the phone (v2, v3, v4; 360 cases):** C and D gave **0 wrong platforms**, refused **180/180** must-refuse cases and answered **173/180** answerable cases (96%). A gave 143 wrong answers. C and D never disagreed.
+
+### Operating envelope (clear boards, D, 10 trials per setting, phone)
+
+`bench/results/sweep-v4-redmi-note13proplus.csv`, after ADR-012. The pre-fix sweep is kept as `sweep-redmi-note13proplus.csv`.
+
+| digit height in frame (px) | 8.2 | 9.6 | 10.3 | 10.9 | 11.6 | 12.3+ |
+|---|---|---|---|---|---|---|
+| outcome | refused | 10/10 | refused | refused | 10/10 | 10/10 |
+
+| tilt | 0–5° | 7° |
+|---|---|---|
+| outcome | 10/10 correct at every step | refused (SKEWED) |
+
+Below about 12 px digit height, header detection is unreliable and the app refuses. It does not answer wrongly. In practice that means: move closer or zoom. No wrong answer occurred anywhere in the sweep.
+
 ### What this does and does not show
 1. **Strict geometry removes most wrong-row answers.** A borrows a neighbouring row's platform in every covered-PF case (12/12 wrong). B refuses all of them.
 2. **Three-frame consensus removes the rest in this test set.** All 8 of B's remaining wrong answers are mid-scan display changes, which a single frame cannot detect. Consensus also recovers two low-contrast frames that B refused.
