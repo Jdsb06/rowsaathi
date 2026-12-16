@@ -168,7 +168,9 @@ class MainActivity : AppCompatActivity() {
             is State.Scanning -> {
                 b.scanButton.setText(R.string.stop)
                 val cue = ScanController.cueFor(st.lastReject)
-                b.statusText.text = cue ?: getString(R.string.reading_frames, st.votes)
+                b.statusText.text = cue ?: if (st.lastReject == org.rowsaathi.core.Reject.TARGET_NOT_FOUND)
+                    getString(R.string.looking_for, AccessibleOutput.spellDigits(scan.target))
+                else getString(R.string.reading_frames, st.votes)
                 val now = SystemClock.elapsedRealtime()
                 if (cue != null && cue != lastCue && now - lastCueAt > 1500) { out.say(b.statusText, cue); lastCue = cue; lastCueAt = now }
             }
