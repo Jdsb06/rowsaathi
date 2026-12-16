@@ -1,5 +1,18 @@
 # Architecture
 
+```mermaid
+flowchart LR
+  T[Train number<br/>5 digits] --> S
+  C[CameraX frame<br/>1280x720] --> O[Bundled ML Kit OCR<br/>words + boxes]
+  O --> S{Strict geometry<br/>TRAIN / PF / TIME columns<br/>same tilt-corrected row}
+  S -- reject --> R[Refuse:<br/>scan again]
+  S -- pair --> V{3 separate frames agree?<br/>platform never changes}
+  V -- conflict / timeout --> R
+  V -- agreed --> X[Cut strip from train-ID boxes only<br/>deskew, enlarge, reread]
+  X -- mismatch --> R
+  X -- match --> A[Pulse + offline voice<br/>+ enlarged real strip]
+```
+
 ```
 CameraX Preview ───────────────▶ PreviewView (FIT_CENTER) ◀── BoxOverlay (what OCR saw)
 CameraX ImageAnalysis (KEEP_ONLY_LATEST, ~1280×720, 16:9)

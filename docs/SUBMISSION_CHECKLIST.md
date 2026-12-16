@@ -31,4 +31,4 @@ Round 2 scoring (official site): technical merit and feasibility 35 · innovatio
 4. Cover platform 6 with paper (or use `demo_2`): expect "Platform unclear".
 5. Scan with the airplane-mode toggle on.
 6. Measure 10 cold starts, 30 warm scans (tap→result log `RowSaathiMetrics`) and `dumpsys meminfo` during scanning.
-7. Record screen with `scrcpy --record` for the demo video.
+7. Record the phone screen with `adb shell screenrecord /sdcard/demo.mp4` (built in, up to 3 min a clip; scrcpy is not installed and would need sudo).

@@ -1,6 +1,6 @@
 # Technical demo video: script and shot list (target 2:30–3:00)
 
-Use only real footage of the app on the Redmi Note 13 Pro+. Record the phone screen with `scrcpy --record` or the built-in recorder, and film the board with a second camera. Put the clips side by side, and add captions. Do not use simulated output. If something fails on camera, keep it in and show the retry.
+Use only real footage of the app on the Redmi Note 13 Pro+. Record the phone screen with `adb shell screenrecord` (or the phone’s built-in recorder), and film the board with a second camera. Put the clips side by side, and add captions. Do not use simulated output. If something fails on camera, keep it in and show the retry.
 
 **Props:** two boards printed or shown on a laptop, made with `python3 bench/make_board.py`:
 - `fixtures/boards/board_clear.png`
