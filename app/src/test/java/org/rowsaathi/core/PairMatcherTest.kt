@@ -104,8 +104,12 @@ class PairMatcherTest {
     }
 
     @Test fun skewBeyondLimitIsRefusedSmallTiltAccepted() {
-        assertEquals(Reject.SKEWED, reason(Boards.frame(slope = 0.08f), "12627"))
+        assertEquals(Reject.SKEWED, reason(Boards.frame(slope = 0.13f), "12627"))
         assertEquals("12627" to "6", pair(Boards.frame(slope = 0.03f), "12627"))
+        assertEquals("12627" to "6", pair(Boards.frame(slope = 0.08f), "12627"))
+        // At ~5.7° every row still pairs with its own platform, never a neighbour's.
+        for ((id, pf) in listOf("12672" to "4", "12627" to "6", "12677" to "9"))
+            assertEquals(id to pf, pair(Boards.frame(slope = 0.10f), id) ?: reason(Boards.frame(slope = 0.10f), id))
     }
 
     @Test fun clippedTargetIsRefused() {

@@ -17,8 +17,11 @@ data class Layout(
     val pfLeft: Float, val pfTol: Float,
     /** dy/dx of the header baseline (tilt), used to predict where a row sits at another x. */
     val slope: Float,
-    val headerBottom: Float,
+    /** Centre and height of the TRAIN header, so "below the headers" is judged along the tilted line. */
+    val headerX: Float, val headerY: Float, val headerH: Float,
 ) {
+    /** Body token: its centre lies clearly below the tilt-corrected header line (not merely below the lowest header box). */
+    fun isBody(b: Box) = b.centerY - (headerY + slope * (b.centerX - headerX)) > 0.9f * headerH
     fun inTrain(b: Box) = abs(b.left - trainLeft) <= trainTol
     fun inTime(b: Box) = abs(b.left - timeLeft) <= timeTol
     fun inPf(b: Box) = abs(b.left - pfLeft) <= pfTol
@@ -47,7 +50,7 @@ sealed interface MatchResult {
 /** Tunable gates. Defaults are the frozen development configuration (see docs/EXPERIMENTS.md). */
 data class MatchConfig(
     val columnTolFraction: Float = 0.25f,
-    val maxSlope: Float = 0.05f,          // ≈ 2.9°
+    val maxSlope: Float = 0.105f,         // ≈ 6° (widened from 2.9° after the envelope sweep, ADR-012)
     val headerRowTolFraction: Float = 0.6f,
     val rowTolHeight: Float = 0.55f,
     val rowTolGap: Float = 0.32f,
@@ -81,14 +84,14 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
             trainLeft = t.left, trainTol = cfg.columnTolFraction * (nextAfterTrain - t.left),
             timeLeft = ti.left, timeTol = cfg.columnTolFraction * (p.left - ti.left),
             pfLeft = p.left, pfTol = cfg.columnTolFraction * (p.left - ti.left),
-            slope = slope, headerBottom = maxOf(t.bottom, ti.bottom, p.bottom),
+            slope = slope, headerX = t.centerX, headerY = t.centerY, headerH = maxOf(t.height, ti.height, p.height),
         ) to null
     }
 
     fun match(frame: OcrFrame, target: String): MatchResult {
         val (layout, why) = layout(frame)
         if (layout == null) return MatchResult.NoMatch(why!!)
-        val body = frame.tokens.filter { it.box.top > layout.headerBottom }
+        val body = frame.tokens.filter { layout.isBody(it.box) }
         val anchors = body.filter { layout.inTrain(it.box) && TRAIN_ID.matches(it.text) }
         val targets = anchors.filter { it.text == target }
         if (targets.isEmpty()) return MatchResult.NoMatch(Reject.TARGET_NOT_FOUND)
