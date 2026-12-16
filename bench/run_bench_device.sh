@@ -9,9 +9,9 @@ if [ "${4:-}" = "--install" ]; then
   $ADB install -r app/build/outputs/apk/debug/app-debug.apk
   $ADB install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 fi
-$ADB logcat -c
+$ADB logcat -c; $ADB logcat -G 4M || true
 $ADB shell am instrument -w -e class org.rowsaathi.ReplayBench -e set "$1" org.rowsaathi.test/androidx.test.runner.AndroidJUnitRunner | tail -3
-{ echo "case,category,target,truth,pipeline,answer,outcome,ocr_calls,ocr_ms,note"
-  $ADB logcat -d -s RowSaathiCSV:I -v raw | grep -v '^-' ; } > "$3"
+# The CSV file on the device is authoritative (logcat can drop lines on small ring buffers).
+$ADB pull "/sdcard/Android/data/org.rowsaathi/files/bench-$1.csv" "$3" >/dev/null
 $ADB logcat -d -s RowSaathiBench:I -v raw | grep DONE || true
 python3 bench/summarize.py "$3"

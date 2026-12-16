@@ -36,7 +36,7 @@ class ReplayBench {
     fun run() = runBlocking {
         val args = InstrumentationRegistry.getArguments()
         val set = args.getString("set") ?: "dev"
-        val seedBase = when (set) { "dev" -> 1000L; "test" -> 5000L; else -> set.toLong() }
+        val seedBase = when (set) { "dev" -> 1000L; "test" -> 5000L; "test2" -> 9000L; else -> set.toLong() }
         val scale = (args.getString("scale") ?: "1").toInt()
         val cases = Cases.generate(seedBase, Cases.POSITIVE.mapValues { (_, n) -> maxOf(1, n * scale / (if (set == "dev") 3 else 1)) } +
             Cases.NEGATIVE.mapValues { (_, n) -> maxOf(1, n * scale / (if (set == "dev") 3 else 1)) })

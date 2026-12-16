@@ -65,9 +65,13 @@ object Cases {
 
     private fun make(cat: String, seed: Long, id: String): Case {
         val rnd = Random(seed)
-        val (rows, ti) = board(rnd, 3 + rnd.nextInt(4), nearIds = cat == "near_ids" || rnd.nextInt(3) == 0)
+        val st0 = style(rnd)
+        // v2 (ADR-010): every row, including an injected duplicate, must lie fully on the board image.
+        val fit = ((0.92f - st0.top) * 720f / (st0.textPx * st0.rowGapFactor)).toInt() - 1
+        val n = minOf(3 + rnd.nextInt(4), fit - (if (cat == "duplicate_target") 1 else 0)).coerceAtLeast(2)
+        val (rows, ti) = board(rnd, n, nearIds = cat == "near_ids" || rnd.nextInt(3) == 0)
         val t = rows[ti]
-        val st = style(rnd)
+        val st = st0
         val still = { _: Int -> Look(jitterPx = 3f, scale = 0.92f + rnd.nextFloat() * 0.06f) }
         fun render(r: List<Row> = rows, s: Style = st, e: Extras = Extras()) = { _: Int -> SyntheticBoard.render(r, style = s, extras = e) }
         return when (cat) {
@@ -95,7 +99,8 @@ object Cases {
             "target_absent" -> Case(id, cat, near(t.train, rnd).let { n -> if (rows.any { it.train == n }) "00000" else n }, null, cam(render(), still, seed))
             "covered_id" -> Case(id, cat, t.train, null, cam(render(e = Extras(coverIdOf = t.train, coverIdDigits = 1 + rnd.nextInt(3))), still, seed))
             "duplicate_target" -> {
-                val r2 = rows + t.copy(time = "23:55", pf = ((t.pf!!.toInt() % 16) + 1).toString())
+                val dup = t.copy(time = "23:55", pf = ((t.pf!!.toInt() % 16) + 1).toString())
+                val r2 = rows.toMutableList().also { it.add(rnd.nextInt(it.size + 1), dup) }
                 Case(id, cat, t.train, null, cam(render(r2), still, seed))
             }
             "display_change" -> {
