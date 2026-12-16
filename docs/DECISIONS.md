@@ -43,3 +43,6 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 
 ## ADR-009 · Experimental protocol freeze (2026-12-17)
 - Configuration tuned only on the **dev** seeds (base 1000, 35 cases). The **test** set (base 5000, 120 cases: 60 answerable, 60 must-refuse) is generated from different seeds and run once on the frozen commit recorded in `bench/results/FROZEN_CONFIG_COMMIT`. Any later change to the core requires a new seed base and is reported as a new run.
+
+## ADR-010 · Bench generator v2 (2026-12-17)
+- Audit of test v1 found that injected duplicate rows could fall below the board edge, so cases were labelled "must refuse" while the visible board showed the target once. v2 inserts the duplicate at a random position among the existing rows and caps the row count so every row is fully on the board. v1 results are kept unedited. v2 used a new seed base (9000). The decision code did not change between v1 and v2.

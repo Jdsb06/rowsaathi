@@ -40,5 +40,38 @@ Run r1 (before ADR-007/008) and r2 (after). Raw CSVs in `bench/results/`.
 
 r1 vs r2: the strip initially refused tilted and small-text boards (a pure cost); deskew+upscale removed those refusals. In r2, C and D never disagree on the dev set: **the strip has not yet shown an accuracy gain over three-frame consensus on these synthetic hazards**; it costs ~0.5 extra OCR calls per scan. B's two wrong answers are mid-scan display changes, which single-frame reading cannot detect.
 
-### Test set (120 cases, frozen config, phone)
-_Pending: run on Redmi Note 13 Pro+._
+### Test set (120 cases, frozen config, Redmi Note 13 Pro+ 5G, Android 16)
+
+Two held-out runs on the phone, each with seeds never used for tuning. The decision code (`core/`) is identical in both: only the **case generator** changed between v1 and v2.
+
+**v1 (seed base 5000, commit in `bench/results/FROZEN_CONFIG_COMMIT`)**: C and D 57/60 correct, **3 "wrong"**, 3 false refusals, 57/60 correct refusals. Audit: all three "wrong" answers were `duplicate_target` cases where the generator appended the duplicate row *below the board edge*. We dumped those frames from the phone and confirmed it. The visible board showed the target once, so the app read what was visible. These are labelling errors in the generator, not pipeline errors. We keep v1 unedited in `bench/results/test-redmi-note13proplus.csv` and fixed the generator for v2 (ADR-010).
+
+**v2 (seed base 9000, generator fixed, commit in `bench/results/FROZEN_CONFIG_COMMIT_v2`)**: raw CSV in `bench/results/test2-redmi-note13proplus.csv`.
+
+| pipe | correct / 60 answerable | wrong answers (all 120) | false refusals | correct refusals / 60 | precision | mean OCR calls | OCR ms per decision p50 / p95 |
+|---|---|---|---|---|---|---|---|
+| A naive | 58 | **48** | 0 | 14 | 58/106 | 1.00 | 150 / 281 |
+| B strict geometry | 57 | **8** | 3 | 52 | 57/65 | 1.00 | 150 / 281 |
+| C + 3-frame consensus | 59 | **0** | 1 | 60 | 59/59 | 4.42 | 652 / 1432 |
+| D + isolated reread | 59 | **0** | 1 | 60 | 59/59 | 4.91 | 681 / 1465 |
+
+Per hazard (correct + correct refusal):
+
+| category | A | B | C | D |
+|---|---|---|---|---|
+| covered PF, neighbours visible (12) | 0 | 12 | 12 | 12 |
+| decoy number between rows (10) | 0 | 10 | 10 | 10 |
+| platform changes mid-scan (8) | 0 | 0 | 8 | 8 |
+| duplicate target (6) | 0 | 6 | 6 | 6 |
+| missing PF (6) | 0 | 6 | 6 | 6 |
+| PF header cropped (4) | 0 | 4 | 4 | 4 |
+| low contrast (8) | 7 | 6 | 8 | 8 |
+| near-neighbour IDs (10) | 9 | 9 | 9 | 9 |
+| all other categories | all pass | all pass | all pass | all pass |
+
+### What this does and does not show
+1. **Strict geometry removes most wrong-row answers.** A borrows a neighbouring row's platform in every covered-PF case (12/12 wrong). B refuses all of them.
+2. **Three-frame consensus removes the rest in this test set.** All 8 of B's remaining wrong answers are mid-scan display changes, which a single frame cannot detect. Consensus also recovers two low-contrast frames that B refused.
+3. **The isolated reread showed no incremental benefit here.** C and D never disagree in either test run or in dev r2. It costs about 0.5 extra OCR calls per scan (about 30 ms at p50). Our hypothesis was that the reread catches wrong-row associations that survive geometry and consensus. These synthetic hazards did not produce any such case, so **we have no evidence yet that the reread improves reliability**. We keep it because it is cheap, and because the failure mode it guards against comes from real optics, which rendered boards do not reproduce: glare, LED segment bleed between rows, OCR merging tokens across lines. Testing that is the priority for real-board trials.
+4. With 0 wrong answers in 120 correlated synthetic cases, a rough independent-trial bound (rule of three) would be under 2.5%, but these cases are **not** independent draws from real stations. Do not read this as a field error rate.
+5. The single false refusal (near_ids-8) refused in all of B, C and D. A refusal costs the user a rescan, never a wrong platform.
