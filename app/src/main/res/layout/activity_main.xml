@@ -86,6 +86,16 @@
                 android:adjustViewBounds="true"
                 android:visibility="gone" />
 
+            <Button
+                android:id="@+id/repeatButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="@string/repeat"
+                android:textSize="20sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/safetyNote"
                 android:layout_width="match_parent"

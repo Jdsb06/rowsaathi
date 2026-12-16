@@ -9,4 +9,20 @@
     <string name="camera_needed">Camera permission is needed to read the board. Nothing leaves this phone.</string>
     <string name="grant">Allow camera</string>
     <string name="preview_desc">Camera view of the display board</string>
+    <string name="scan_again">Scan again</string>
+    <string name="need_five_digits">Enter all five digits of the train number.</string>
+    <string name="camera_unavailable">Camera unavailable (%1$s).</string>
+    <string name="stopped">Scan stopped.</string>
+    <string name="expired">Result expired. Scan again.</string>
+    <string name="reading_frames">Hold steady. Reading… %1$d of 3 checks</string>
+    <string name="checking_row">Checking the row on its own…</string>
+    <string name="result">Board shows train %1$s, platform %2$s.
+Scanned at %3$s. Confirm changes with staff.</string>
+    <string name="strip_desc">Enlarged row from the board: train %1$s, platform %2$s</string>
+    <string name="repeat">Repeat</string>
+    <string name="retry_unclear">Platform unclear. Scan again.</string>
+    <string name="retry_not_visible">Train %1$s not visible in this scan.</string>
+    <string name="retry_duplicate">This train appears more than once. Ask staff.</string>
+    <string name="retry_changed">Display changed. Scan again.</string>
+    <string name="retry_framing">Could not read the board layout. Include the TRAIN and PF headings and hold steady.</string>
 </resources>

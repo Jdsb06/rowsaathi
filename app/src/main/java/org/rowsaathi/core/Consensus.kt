@@ -11,6 +11,12 @@ class Consensus(
     private val required: Int = 3,
     private val windowNanos: Long = 1_600_000_000L,
     private val maxDrift: Float = 0.04f,
+    /**
+     * A frame in which the target simply is not seen (blank LED refresh, momentary occlusion) neither
+     * votes nor clears the streak; the 1.6 s window still bounds the streak. Any frame that SEES the
+     * target but fails a check (missing/ambiguous PF, clipping…) still clears it. ADR-008.
+     */
+    private val skipTargetAbsentFrames: Boolean = true,
 ) {
     sealed interface State {
         data class Collecting(val votes: Int) : State
@@ -31,7 +37,11 @@ class Consensus(
         require(frame.timestampNanos > lastTs) { "frame reused or out of order" }
         lastTs = frame.timestampNanos
         val c = (result as? MatchResult.Match)?.candidate
-        if (c == null) { streak.clear(); return State.Collecting(0) }
+        if (c == null) {
+            val r = (result as MatchResult.NoMatch).reason
+            if (skipTargetAbsentFrames && (r == Reject.NO_TEXT || r == Reject.TARGET_NOT_FOUND)) return State.Collecting(streak.size)
+            streak.clear(); return State.Collecting(0)
+        }
 
         seenPlatforms += c.pf
         if (seenPlatforms.size > 1) return State.Changed.also { terminal = it }

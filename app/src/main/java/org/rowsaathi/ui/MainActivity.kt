@@ -4,28 +4,59 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import org.rowsaathi.R
 import org.rowsaathi.capture.CameraSession
 import org.rowsaathi.core.OcrFrame
+import org.rowsaathi.core.ScanController
+import org.rowsaathi.core.ScanController.RetryReason
+import org.rowsaathi.core.ScanController.State
 import org.rowsaathi.databinding.ActivityMainBinding
 import org.rowsaathi.ocr.MlKitReader
+import java.text.DateFormat
+import java.util.Date
 
-/**
- * Vertical slice (milestone 1): camera preview → bundled offline OCR → recognised words and boxes on
- * screen, with per-call latency. Matching/verification are layered on in later milestones.
- */
 class MainActivity : AppCompatActivity() {
     private lateinit var b: ActivityMainBinding
     private lateinit var reader: MlKitReader
     private lateinit var camera: CameraSession
+    private lateinit var out: AccessibleOutput
+    private val scan = ScanController()
+    private val main = Handler(Looper.getMainLooper())
+
+    private var gen = 0
+    private var tapNanos = 0L
+    private var lastBitmap: Bitmap? = null
+    private var stripBitmap: Bitmap? = null
+    private var lastCueAt = 0L
+    private var lastCue: String? = null
     private val ocrTimes = ArrayList<Long>()
+    private var lastStripMs = 0L
 
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startCamera() else b.permissionPanel.isVisible = true
+    }
+
+    private val ticker = object : Runnable {
+        override fun run() {
+            val before = scan.state
+            val after = scan.onTick(SystemClock.elapsedRealtimeNanos())
+            if (after != before) render(after)
+            if (after is State.Scanning || after is State.CheckingStrip) main.postDelayed(this, 100)
+        }
+    }
+    private val expire = Runnable {
+        if (scan.state is State.Read) { scan.cancel(); clearResult(); b.statusText.text = getString(R.string.expired) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,16 +64,20 @@ class MainActivity : AppCompatActivity() {
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
         reader = MlKitReader()
+        out = AccessibleOutput(this)
         camera = CameraSession(this, reader)
         camera.listener = CameraSession.FrameListener { frame, bmp -> runOnUiThread { onFrame(frame, bmp) } }
 
         b.trainInput.doAfterTextChanged { e ->
             val digits = e?.toString().orEmpty()
-            b.digitReadback.text = if (digits.isEmpty()) "" else digits.toCharArray().joinToString(" ")
-            b.digitReadback.contentDescription = "Train " + digits.toCharArray().joinToString(" ")
+            b.digitReadback.text = if (digits.isEmpty()) "" else AccessibleOutput.spellDigits(digits)
+            b.digitReadback.contentDescription = "Train " + AccessibleOutput.spellDigits(digits)
+            // Editing the target invalidates any scan or result immediately.
+            if (scan.state !is State.Idle) { stopScan(); clearResult(); b.statusText.text = "" }
         }
-        b.scanButton.setOnClickListener { toggleScan() }
+        b.scanButton.setOnClickListener { if (scan.state is State.Scanning || scan.state is State.CheckingStrip) cancelScan() else startScan() }
         b.grantButton.setOnClickListener { askCamera.launch(Manifest.permission.CAMERA) }
+        b.repeatButton.setOnClickListener { (scan.state as? State.Read)?.let { out.say(b.statusText, spoken(it)) } }
 
         if (hasCamera()) startCamera() else askCamera.launch(Manifest.permission.CAMERA)
     }
@@ -52,48 +87,150 @@ class MainActivity : AppCompatActivity() {
 
     private fun startCamera() {
         b.permissionPanel.isVisible = false
-        camera.start(this, b.previewView) { t -> b.statusText.text = "Camera unavailable: ${t.javaClass.simpleName}" }
+        camera.start(this, b.previewView) { t -> b.statusText.text = getString(R.string.camera_unavailable, t.javaClass.simpleName) }
     }
 
-    private fun toggleScan() {
-        camera.analysing = !camera.analysing
-        b.scanButton.setText(if (camera.analysing) org.rowsaathi.R.string.stop else org.rowsaathi.R.string.scan)
-        if (!camera.analysing) b.overlay.clear()
-        b.statusText.text = if (camera.analysing) "Reading…" else ""
+    private fun startScan() {
+        val target = b.trainInput.text?.toString().orEmpty()
+        if (target.length != 5) { b.statusText.text = getString(R.string.need_five_digits); out.say(b.statusText, b.statusText.text.toString()); return }
+        if (!hasCamera()) { askCamera.launch(Manifest.permission.CAMERA); return }
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(b.trainInput.windowToken, 0)
+        clearResult()
+        out.stop()
+        tapNanos = SystemClock.elapsedRealtimeNanos()
+        gen = scan.start(target, tapNanos)
+        lastCue = null
+        camera.wantBitmap = true
+        camera.analysing = true
+        main.removeCallbacks(ticker); main.post(ticker)
+        render(scan.state)
+    }
+
+    private fun cancelScan() { stopScan(); clearResult(); b.statusText.text = getString(R.string.stopped) }
+
+    private fun stopScan() {
+        camera.analysing = false
+        camera.wantBitmap = false
+        scan.cancel()
+        main.removeCallbacks(ticker)
+        main.removeCallbacks(expire)
+        out.stop()
+        lastBitmap?.recycle(); lastBitmap = null
+    }
+
+    private fun clearResult() {
+        b.stripImage.setImageDrawable(null); b.stripImage.isVisible = false
+        stripBitmap?.recycle(); stripBitmap = null
+        b.repeatButton.isVisible = false
+        b.overlay.clear()
     }
 
     private fun onFrame(frame: OcrFrame, bmp: Bitmap?) {
-        bmp?.recycle()
-        if (!camera.analysing) return
+        if (scan.state !is State.Scanning) { bmp?.recycle(); return }
         ocrTimes += frame.ocrMillis
-        val target = b.trainInput.text?.toString().orEmpty()
-        val items = frame.tokens.map { BoxOverlay.Item(it.box, target.length == 5 && it.text == target) }
-        b.overlay.show(frame.width, frame.height, items)
-        val hits = items.count { it.highlight }
-        b.statusText.text = when {
-            target.length != 5 -> "${frame.tokens.size} words read"
-            hits == 1 -> "Train $target found"
-            hits > 1 -> "Train $target appears $hits times"
-            else -> "Train $target not visible"
+        lastBitmap?.recycle(); lastBitmap = bmp
+        val st = scan.onFrame(gen, frame)
+        val target = scan.target
+        val cand = (st as? State.CheckingStrip)?.candidate
+        b.overlay.show(frame.width, frame.height, frame.tokens.map {
+            BoxOverlay.Item(it.box, it.text == target && (cand == null || it.box == cand.trainBox) || (cand != null && it.box == cand.pfBox))
+        })
+        if (st is State.CheckingStrip) runStrip(st, frame) else render(st)
+        updateDebug(frame)
+    }
+
+    private fun runStrip(st: State.CheckingStrip, frame: OcrFrame) {
+        camera.analysing = false
+        render(st)
+        val src = lastBitmap
+        val myGen = gen
+        if (src == null || src.width != frame.width || src.height != frame.height) { render(scan.onStripFailed(myGen)); return }
+        val s = st.strip
+        val crop = org.rowsaathi.ocr.StripImage.cut(src, s)
+        lastBitmap = null; src.recycle() // the source frame is released as soon as the strip is copied
+        val t0 = SystemClock.elapsedRealtime()
+        lifecycleScope.launch {
+            val result = runCatching { reader.read(crop) }
+            lastStripMs = SystemClock.elapsedRealtime() - t0
+            val now = SystemClock.elapsedRealtimeNanos()
+            val next = result.fold({ scan.onStrip(myGen, it, now) }, { scan.onStripFailed(myGen) })
+            if (myGen != gen || next !is State.Read) crop.recycle() else { stripBitmap = crop }
+            if (myGen == gen) render(next)
         }
+    }
+
+    private fun spoken(r: State.Read) =
+        "Board shows train ${AccessibleOutput.spellDigits(r.candidate.train)}, platform ${r.candidate.pf}."
+
+    private fun render(st: State) {
+        when (st) {
+            State.Idle -> b.scanButton.setText(R.string.scan)
+            is State.Scanning -> {
+                b.scanButton.setText(R.string.stop)
+                val cue = ScanController.cueFor(st.lastReject)
+                b.statusText.text = cue ?: getString(R.string.reading_frames, st.votes)
+                val now = SystemClock.elapsedRealtime()
+                if (cue != null && cue != lastCue && now - lastCueAt > 1500) { out.say(b.statusText, cue); lastCue = cue; lastCueAt = now }
+            }
+            is State.CheckingStrip -> b.statusText.text = getString(R.string.checking_row)
+            is State.Read -> {
+                stopAnalysisOnly()
+                b.scanButton.setText(R.string.scan_again)
+                val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
+                b.statusText.text = getString(R.string.result, st.candidate.train, st.candidate.pf, time)
+                b.stripImage.setImageBitmap(stripBitmap); b.stripImage.isVisible = stripBitmap != null
+                b.stripImage.contentDescription = getString(R.string.strip_desc, st.candidate.train, st.candidate.pf)
+                b.repeatButton.isVisible = true
+                out.pulseSuccess(b.statusText)
+                out.say(b.statusText, spoken(st))
+                main.removeCallbacks(expire); main.postDelayed(expire, 30_000)
+                metric("read")
+            }
+            is State.Retry -> {
+                stopAnalysisOnly()
+                b.scanButton.setText(R.string.scan_again)
+                b.statusText.text = when (st.why) {
+                    RetryReason.TARGET_NOT_FOUND -> getString(R.string.retry_not_visible, AccessibleOutput.spellDigits(scan.target))
+                    RetryReason.TARGET_DUPLICATED -> getString(R.string.retry_duplicate)
+                    RetryReason.DISPLAY_CHANGED -> getString(R.string.retry_changed)
+                    RetryReason.FRAMING -> getString(R.string.retry_framing)
+                    else -> getString(R.string.retry_unclear)
+                }
+                out.pulseRefusal(b.statusText)
+                out.say(b.statusText, b.statusText.text.toString())
+                metric("retry:${st.why}")
+            }
+        }
+    }
+
+    private fun stopAnalysisOnly() {
+        camera.analysing = false; camera.wantBitmap = false
+        main.removeCallbacks(ticker)
+        lastBitmap?.recycle(); lastBitmap = null
+    }
+
+    private var lastOutcome = ""
+    private fun metric(outcome: String) {
+        val ms = (SystemClock.elapsedRealtimeNanos() - tapNanos) / 1_000_000
+        lastOutcome = "$outcome tap→result ${ms} ms frames ${scan.framesSeen} matched ${scan.framesMatched} strip ${lastStripMs} ms"
+        android.util.Log.i("RowSaathiMetrics", lastOutcome)
+        b.debugText.text = lastOutcome
+    }
+
+    private fun updateDebug(frame: OcrFrame) {
         val sorted = ocrTimes.sorted()
-        val p50 = sorted[sorted.size / 2]
-        b.debugText.text = buildString {
-            append("frame ${frame.width}x${frame.height}  ocr ${frame.ocrMillis} ms  p50 $p50 ms  n=${sorted.size}  ")
-            append("accepted ${camera.acceptedFrames} dropped ${camera.droppedFrames}\n")
-            append(frame.tokens.joinToString(" ") { it.text }.take(400))
-        }
+        b.debugText.text = "ocr ${frame.ocrMillis} ms  p50 ${sorted[sorted.size / 2]} ms  n=${sorted.size}  " +
+            "accepted ${camera.acceptedFrames} dropped ${camera.droppedFrames}  ${frame.width}x${frame.height}\n$lastOutcome"
     }
 
     override fun onStop() {
         super.onStop()
-        // Privacy: nothing about the scan outlives the foreground session.
-        if (camera.analysing) toggleScan()
+        // Privacy: nothing about a scan outlives the foreground session.
+        stopScan(); clearResult(); b.statusText.text = ""
     }
 
     override fun onDestroy() {
-        camera.shutdown()
-        reader.close()
+        camera.shutdown(); reader.close(); out.shutdown()
         super.onDestroy()
     }
 }

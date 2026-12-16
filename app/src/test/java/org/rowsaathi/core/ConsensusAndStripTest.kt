@@ -28,6 +28,13 @@ class ConsensusAndStripTest {
         assertEquals(Consensus.State.Collecting(1), feed(c, Boards.frame(ts = 750 * ms)))
     }
 
+    @Test fun blankFlickerFrameNeitherVotesNorClears() {
+        val c = Consensus()
+        feed(c, Boards.frame(ts = 0)); feed(c, Boards.frame(ts = 250 * ms))
+        assertEquals(Consensus.State.Collecting(2), feed(c, Boards.frame(Boards.DEFAULT.map { it.copy(train = null, pf = null, time = null, dest = "") }, ts = 500 * ms)))
+        assertTrue(feed(c, Boards.frame(ts = 750 * ms)) is Consensus.State.Agreed)
+    }
+
     @Test fun platformChangeMidScanEndsScan() {
         val c = Consensus()
         feed(c, Boards.frame(ts = 0)); feed(c, Boards.frame(ts = 250 * ms))
@@ -66,8 +73,8 @@ class ConsensusAndStripTest {
 
     /** OCR of the strip as it would come back: tokens of the full frame inside the band, crop-local. */
     private fun stripOcr(full: OcrFrame, s: StripCheck.Strip, edit: (List<Token>) -> List<Token> = { it }) =
-        OcrFrame(s.width, s.bottom - s.top, edit(full.tokens.filter { it.box.centerY > s.top && it.box.centerY < s.bottom }
-            .map { it.copy(box = it.box.offset(0f, -s.top.toFloat())) }))
+        OcrFrame(s.outWidth, s.outHeight, edit(full.tokens.filter { s.deskew(it.box.centerX, it.box.centerY).second.let { y -> y > s.top && y < s.bottom } }
+            .map { it.copy(box = s.toStrip(it.box)) }))
 
     @Test fun stripIsDefinedByTrainIdsOnlyNotByPlatformBox() {
         val sc = StripCheck()
@@ -83,7 +90,21 @@ class ConsensusAndStripTest {
         val f = Boards.frame(); val c = cand(f); val sc = StripCheck()
         val s = sc.plan(c, f.width, f.height)!!
         assertNull(sc.verify(c, s, stripOcr(f, s)))
-        assertEquals(0, s.top.coerceAtMost(0))
+    }
+
+    @Test fun tiltedBoardStripIsDeskewedAndRoundTrips() {
+        val f = Boards.frame(slope = 0.04f); val c = cand(f); val sc = StripCheck()
+        val s = sc.plan(c, f.width, f.height)
+        assertNotNull("tilted but supported board must get a strip", s)
+        val back = s!!.fromStrip(s.toStrip(c.pfBox))
+        assertTrue(kotlin.math.abs(back.centerX - c.pfBox.centerX) < 0.5f && kotlin.math.abs(back.centerY - c.pfBox.centerY) < 0.5f)
+        assertNull(sc.verify(c, s, stripOcr(f, s)))
+    }
+
+    @Test fun smallTextIsUpscaled() {
+        val f = Boards.frame(textH = 14f, charW = 10f, rowGap = 40f); val c = cand(f)
+        val s = StripCheck().plan(c, f.width, f.height)!!
+        assertTrue(s.scale > 2f && s.outHeight >= 32)
     }
 
     @Test fun stripMismatchVetoesWrongFullFrameRead() {
