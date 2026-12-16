@@ -1,7 +1,15 @@
 Copyright (c) 2026 Jashandeep Singh Bedi. All rights reserved.
 
-This repository is shared privately for evaluation in the iQOO Builders Cup 2026.
-No licence is granted to copy, modify or distribute this code outside that evaluation
+This repository is RowSaathi's submission to the iQOO Builders Cup – India Edition 2026.
+
+Competition grant: as required by the hackathon terms
+(https://iqoobuilderscup.reskilll.com/terms/), nothing in this notice restricts
+the Organiser (Reskilll / Newdev Technologies Private Limited) or iQOO (vivo
+Mobile India Private Limited), or evaluators acting for them, from reviewing,
+building, testing, evaluating, reproducing, displaying and showcasing this
+submission as those terms permit.
+
+Beyond that grant, no licence is given to copy, modify or distribute this code
 until an open-source licence is explicitly chosen and added here.
 
 Third-party libraries used by this project remain under their own licences
