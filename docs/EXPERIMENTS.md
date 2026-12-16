@@ -69,6 +69,17 @@ Per hazard (correct + correct refusal):
 | near-neighbour IDs (10) | 9 | 9 | 9 | 9 |
 | all other categories | all pass | all pass | all pass | all pass |
 
+**v3 (seed base 13000, after the header-alias change, commit in `bench/results/FROZEN_CONFIG_COMMIT_v3`)**, run with the phone locked and dozing, so OCR was slower (p50 234 ms, p95 301 ms):
+
+| pipe | correct / 60 | wrong (all 120) | false refusals | correct refusals / 60 | mean OCR calls |
+|---|---|---|---|---|---|
+| A | 59 | 47 | 0 | 14 | 1.00 |
+| B | 57 | 8 | 3 | 52 | 1.00 |
+| C | 58 | 0 | 2 | 60 | 4.43 |
+| D | 58 | 0 | 2 | 60 | 4.92 |
+
+The result matches v2: no wrong answers from C or D, and C and D never disagree.
+
 ### What this does and does not show
 1. **Strict geometry removes most wrong-row answers.** A borrows a neighbouring row's platform in every covered-PF case (12/12 wrong). B refuses all of them.
 2. **Three-frame consensus removes the rest in this test set.** All 8 of B's remaining wrong answers are mid-scan display changes, which a single frame cannot detect. Consensus also recovers two low-contrast frames that B refused.
