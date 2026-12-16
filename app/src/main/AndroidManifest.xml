@@ -5,6 +5,10 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="true" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- ML Kit merges these for its optional usage logging. RowSaathi never needs the network, so we
+         strip them: the APK cannot open a socket at all (ADR-011). Verified with aapt2 dump permissions. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <queries>
         <intent>

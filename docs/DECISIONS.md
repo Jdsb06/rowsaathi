@@ -46,3 +46,8 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 
 ## ADR-010 · Bench generator v2 (2026-12-17)
 - Audit of test v1 found that injected duplicate rows could fall below the board edge, so cases were labelled "must refuse" while the visible board showed the target once. v2 inserts the duplicate at a random position among the existing rows and caps the row count so every row is fully on the board. v1 results are kept unedited. v2 used a new seed base (9000). The decision code did not change between v1 and v2.
+
+## ADR-011 · No network permission in the APK; release signing outside the repo (2026-12-17)
+- ML Kit's manifest merges `INTERNET` and `ACCESS_NETWORK_STATE` for optional usage logging. RowSaathi needs neither, so the app manifest removes both with `tools:node="remove"`. The release APK's only permissions are CAMERA and VIBRATE (checked with `aapt2 dump permissions`). The app is therefore offline by construction, not just by policy. An emulator smoke run with the permissions removed (launch, scan, timeout path) showed no crash.
+- The release keystore and its passwords are in `~/.rowsaathi/` (mode 600), outside the repository. Gradle reads them from `keystore.properties` there, or from the path in `$ROWSAATHI_SIGNING`. Without that file, `assembleRelease` produces an unsigned APK.
+- The release APK ships arm64-v8a and armeabi-v7a only: 28.3 MB, down from 54 MB for the debug universal build.
