@@ -124,7 +124,7 @@ Below about 12 px digit height, header detection is unreliable and the app refus
 
 Tap to spoken result, for successful reads (n = 47): **p50 621 ms, p95 1045 ms**, minimum 568 ms, maximum 2894 ms.
 
-An earlier live batch, before ADR-014, gave 27 correct answers, 0 wrong and 21 STRIP_UNSAFE refusals out of 45 scans on answerable boards. That batch did not log the answer itself.
+An earlier live batch, before ADR-014, logged 41 scans on answerable boards: 17 reads, 21 STRIP_UNSAFE and 3 framing refusals. That batch did not log which platform was read, so its reads are not counted as correct.
 
 **Honest reading:** a laptop screen is not a station board. There is no glare from the sky, no LED dot matrix and no distance. On real optics the isolated reread has so far added only refusals (3 strip mismatches in batch 2). It has not caught a wrong answer that three-frame agreement missed.
 

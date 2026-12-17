@@ -63,7 +63,7 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Choice:** one large toggle, 1× or 2× (clamped to the camera's range). Changing zoom mid-scan restarts the scan, so frames from two zoom levels never mix. Rebinding the camera resets to 1×. Checked on the emulator: no crash, preview zooms. The live effect on a real board is still to be measured.
 
 ## ADR-014 · Strip band height 1.0× the ID height (was 0.8×); screen kept awake while in front (2026-12-17)
-- **Finding (first live scans, board shown on a laptop screen and viewed at an angle):** the isolated reread refused good boards about half the time (STRIP_UNSAFE). Diagnostics showed the platform digit sat 3–4 px above the band at the far end of the row, because of perspective. In the first live batch, 21 of 45 scans on answerable boards ended this way.
+- **Finding (first live scans, board shown on a laptop screen and viewed at an angle):** the isolated reread refused good boards about half the time (STRIP_UNSAFE). Diagnostics showed the platform digit sat 3–4 px above the band at the far end of the row, because of perspective. In the first live batch, 21 of 41 logged scans on answerable boards ended this way.
 - **Choice:** half-height = min(1.0 × ID height, 0.45 × row gap), up from 0.8 × ID height. The band is still derived only from the train ID and the header slope. The neighbour-intrusion check and the row-gap cap are unchanged.
 - **Also:** `FLAG_KEEP_SCREEN_ON` while the activity is resumed, because the phone locking mid-test broke a scan batch. It's released in onPause.
 - **Evidence:** live batch 2 (70 scans) gave 0 STRIP_UNSAFE and 0 wrong answers. The new held-out synthetic run v5 (seed 21000) still gave 0 wrong for C and D.
