@@ -18,6 +18,9 @@ import kotlin.math.sin
 class StripCheck(
     private val heightFactor: Float = 1.00f,
     private val gapFactor: Float = 0.45f,
+    /** How far the far (PF) end may poke out of the band, as a fraction of glyph height. The strip is
+     *  only a veto, so a clipped PF glyph can only make the reread fail, never change the answer. */
+    private val pfOverflow: Float = 0.20f,
     private val marginPx: Float = 2f,
     /** Upscale the strip so a train digit is ≈ this many pixels tall (ML Kit wants ~16 px+ per glyph). */
     private val targetGlyphPx: Float = 40f,
@@ -64,7 +67,10 @@ class StripCheck(
         private set
 
     fun plan(c: Candidate, frameWidth: Int, frameHeight: Int): Strip? {
-        val halfH = minOf(heightFactor * c.trainBox.height, gapFactor * c.rowGap)
+        // Tightly packed LED boards (gap ≈ 1.1× glyph height): the band may reach up to the
+        // neighbour's box edge, never past it; the intrusion check below still guards that (ADR-015).
+        val h = c.trainBox.height
+        val halfH = minOf(heightFactor * h, maxOf(gapFactor * c.rowGap, c.rowGap - 0.5f * h - marginPx))
         val px = c.trainBox.centerX; val py = c.trainBox.centerY
         val angle = atan(c.layout.slope)
         val probe = Strip(py - halfH, py + halfH, frameWidth, angle, px, py, 1f, 0f)
@@ -76,7 +82,7 @@ class StripCheck(
         val band = Box(0f, probe.top, frameWidth.toFloat(), probe.bottom)
         // Both ends of the row must fit inside the ID-derived band…
         val dt = deskewed(c.trainBox); val dp = deskewed(c.pfBox)
-        if (!band.contains(dt.inset(-marginPx)) || !band.contains(dp.inset(-marginPx))) {
+        if (!band.contains(dt.inset(-marginPx)) || !band.contains(dp.inset(pfOverflow * h - marginPx))) {
             lastPlanWhy = "end outside band: band=${band.top.toInt()}..${band.bottom.toInt()} id=${dt.top.toInt()}..${dt.bottom.toInt()} pf=${dp.top.toInt()}..${dp.bottom.toInt()} idH=${c.trainBox.height.toInt()} gap=${c.rowGap.toInt()} slope=${"%.3f".format(c.layout.slope)}"
             return null
         }
@@ -88,13 +94,13 @@ class StripCheck(
 
     /** [stripFrame] is the OCR of the strip image, in strip-image coordinates. */
     fun verify(c: Candidate, strip: Strip, stripFrame: OcrFrame): Reject? {
-        val tokens = stripFrame.tokens.map { it.copy(box = strip.fromStrip(it.box)) }
+        val tokens = TokenSplit.splitAll(stripFrame.tokens.map { tk -> tk.copy(box = strip.fromStrip(tk.box), chars = tk.chars?.map { strip.fromStrip(it) }) })
         val l = c.layout
         val ids = tokens.filter { l.inTrain(it.box) }
         val pfs = tokens.filter { l.inPf(it.box) }
         val times = tokens.filter { l.inTime(it.box) }
         if (ids.size != 1 || ids[0].text != c.train) return Reject.STRIP_MISMATCH
-        if (pfs.size != 1 || pfs[0].text != c.pf) return Reject.STRIP_MISMATCH
+        if (pfs.size != 1 || !PairMatcher.PLATFORM.matches(pfs[0].text) || PairMatcher.platformValue(pfs[0].text) != c.pf) return Reject.STRIP_MISMATCH
         if (times.size != 1 || times[0].text != c.time) return Reject.STRIP_MISMATCH
         // The reread cell must be the same physical cell, not a different one that happens to match.
         if (abs(pfs[0].box.centerX - c.pfBox.centerX) > c.pfBox.width + c.rowHeight) return Reject.STRIP_MISMATCH

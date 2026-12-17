@@ -53,9 +53,11 @@ class MlKitReader : AutoCloseable {
             val tokens = ArrayList<Token>()
             for (block in text.textBlocks) for (line in block.lines) for (el in line.elements) {
                 val r = el.boundingBox ?: continue
-                tokens += Token(el.text, Box(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat()))
+                val chars = el.symbols.mapNotNull { sy -> sy.boundingBox?.let { Box(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) } }
+                    .takeIf { it.size == el.text.length }
+                tokens += Token(el.text, Box(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat()), chars)
             }
-            return OcrFrame(w, h, tokens, ts, ms)
+            return OcrFrame(w, h, org.rowsaathi.core.TokenSplit.splitAll(tokens), ts, ms)
         }
     }
 }

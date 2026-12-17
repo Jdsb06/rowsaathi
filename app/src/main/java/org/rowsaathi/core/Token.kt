@@ -12,8 +12,12 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
     fun offset(dx: Float, dy: Float) = Box(left + dx, top + dy, right + dx, bottom + dy)
 }
 
-/** One recognised element (word-level) with its box. Text is kept exactly as recognised. */
-data class Token(val text: String, val box: Box)
+/**
+ * One recognised element (word-level) with its box. Text is kept exactly as recognised.
+ * [chars] holds one box per character when the recogniser provides them (used only to split
+ * merged cells, see [TokenSplit]); null otherwise.
+ */
+data class Token(val text: String, val box: Box, val chars: List<Box>? = null)
 
 /** Recogniser output for one upright image. */
 data class OcrFrame(

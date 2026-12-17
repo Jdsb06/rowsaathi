@@ -92,7 +92,8 @@ class PairMatcherTest {
     }
 
     @Test fun rowsTooCloseAreRefused() {
-        assertEquals(Reject.ROWS_TOO_CLOSE, reason(Boards.frame(rowGap = 40f), "12627"))
+        // Rows whose boxes overlap (gap < box height) cannot be told apart and are refused (ADR-015).
+        assertEquals(Reject.ROWS_TOO_CLOSE, reason(Boards.frame(rowGap = 32f), "12627"))
     }
 
     @Test fun platformBetweenRowsIsNotAssigned() {

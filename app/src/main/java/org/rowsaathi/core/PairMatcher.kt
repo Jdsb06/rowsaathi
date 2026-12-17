@@ -15,6 +15,8 @@ data class Layout(
     val trainLeft: Float, val trainTol: Float,
     val timeLeft: Float, val timeTol: Float,
     val pfLeft: Float, val pfTol: Float,
+    /** Right edge of the PF header: Indian boards centre the number under "PF No.", so a cell may start anywhere under it. */
+    val pfRight: Float = pfLeft,
     /** dy/dx of the header baseline (tilt), used to predict where a row sits at another x. */
     val slope: Float,
     /** Centre and height of the TRAIN header, so "below the headers" is judged along the tilted line. */
@@ -24,7 +26,7 @@ data class Layout(
     fun isBody(b: Box) = b.centerY - (headerY + slope * (b.centerX - headerX)) > 0.9f * headerH
     fun inTrain(b: Box) = abs(b.left - trainLeft) <= trainTol
     fun inTime(b: Box) = abs(b.left - timeLeft) <= timeTol
-    fun inPf(b: Box) = abs(b.left - pfLeft) <= pfTol
+    fun inPf(b: Box) = b.left >= pfLeft - pfTol && b.left <= maxOf(pfLeft + pfTol, pfRight)
 }
 
 /** A spatially matched (train, platform) pair from one frame. */
@@ -54,7 +56,7 @@ data class MatchConfig(
     val headerRowTolFraction: Float = 0.6f,
     val rowTolHeight: Float = 0.55f,
     val rowTolGap: Float = 0.32f,
-    val minGapOverHeight: Float = 1.4f,
+    val minGapOverHeight: Float = 1.0f,   // was 1.4; real LED rows touch: gap ≈ 1.1× box height (ADR-015)
     val edgeMarginPx: Float = 2f,
 )
 
@@ -67,8 +69,20 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
 
     fun layout(frame: OcrFrame): Pair<Layout?, Reject?> {
         if (frame.tokens.isEmpty()) return null to Reject.NO_TEXT
-        fun header(names: Set<String>) = frame.tokens.filter { norm(it.text) in names }
-        val train = header(TRAIN_HEADERS); val time = header(TIME_HEADERS); val pf = header(PF_HEADERS)
+        fun header(ok: (String) -> Boolean) = frame.tokens.filter { ok(norm(it.text)) }
+        var train = header { it in TRAIN_HEADERS }
+        val time = header { it in TIME_HEADERS || (it.endsWith("TIME") && it.length <= 8) }
+        val pf = header { it in PF_HEADERS }
+        // "TRAIN NO." and "TRAIN NAME" both start with TRAIN: keep the one followed by NO/NUMBER.
+        var nameHeader: Box? = null
+        if (train.size > 1) {
+            fun nextWord(h: Token) = frame.tokens.filter { it !== h && it.box.left >= h.box.right - 2 &&
+                it.box.left - h.box.right < 1.5f * h.box.height && kotlin.math.abs(it.box.centerY - h.box.centerY) < 0.6f * h.box.height }
+                .minByOrNull { it.box.left }?.let { norm(it.text) }
+            val numbered = train.filter { norm(it.text) == "TRAINNO" || nextWord(it) in NUMBER_WORDS }
+            nameHeader = train.firstOrNull { nextWord(it) == "NAME" }?.box
+            if (numbered.size == 1) train = numbered
+        }
         if (train.isEmpty() || time.isEmpty() || pf.isEmpty()) return null to Reject.HEADERS_MISSING
         if (train.size > 1 || time.size > 1 || pf.size > 1) return null to Reject.HEADERS_DUPLICATED
         val t = train[0].box; val ti = time[0].box; val p = pf[0].box
@@ -78,14 +92,22 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
         // TIME must sit on the same header line (after tilt correction).
         val predicted = t.centerY + slope * (ti.centerX - t.centerX)
         if (abs(ti.centerY - predicted) > cfg.headerRowTolFraction * t.height) return null to Reject.HEADERS_MISALIGNED
-        val dest = frame.tokens.firstOrNull { norm(it.text) in DEST_HEADERS }?.box
+        val dest = frame.tokens.firstOrNull { norm(it.text) in DEST_HEADERS }?.box ?: nameHeader
         val nextAfterTrain = if (dest != null && dest.left > t.left && dest.left < ti.left) dest.left else ti.left
         return Layout(
             trainLeft = t.left, trainTol = cfg.columnTolFraction * (nextAfterTrain - t.left),
             timeLeft = ti.left, timeTol = cfg.columnTolFraction * (p.left - ti.left),
-            pfLeft = p.left, pfTol = cfg.columnTolFraction * (p.left - ti.left),
+            pfLeft = p.left, pfTol = pfTol(t, ti, p, frame), pfRight = p.right,
             slope = slope, headerX = t.centerX, headerY = t.centerY, headerH = maxOf(t.height, ti.height, p.height),
         ) to null
+    }
+
+    /** PF column tolerance; narrowed when an A/D column sits between TIME and PF, so A/D flags never fall in the PF band. */
+    private fun pfTol(t: Box, ti: Box, p: Box, frame: OcrFrame): Float {
+        val base = cfg.columnTolFraction * (p.left - ti.left)
+        val ad = frame.tokens.firstOrNull { norm(it.text) in AD_HEADERS && it.box.left > ti.left && it.box.left < p.left &&
+            kotlin.math.abs(it.box.centerY - p.centerY) < p.height }?.box ?: return base
+        return minOf(base, 0.45f * (p.left - ad.left))
     }
 
     fun match(frame: OcrFrame, target: String): MatchResult {
@@ -109,11 +131,13 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
         fun onRow(anchor: Box, b: Box) = abs(b.centerY - rowY(anchor, b.centerX)) <= tolY
 
         // Every token in the PF column on the target's row: must be exactly one.
-        val pfCells = body.filter { layout.inPf(it.box) && onRow(tgt.box, it.box) }
+        // A lone "A"/"D" is the arrival/departure flag of the neighbouring column, never a platform.
+        val pfCells = body.filter { layout.inPf(it.box) && onRow(tgt.box, it.box) && it.text !in FLAGS }
         if (pfCells.isEmpty()) return MatchResult.NoMatch(Reject.PF_MISSING)
         if (pfCells.size > 1) return MatchResult.NoMatch(Reject.PF_AMBIGUOUS)
         val pf = pfCells[0]
-        if (!PLATFORM.matches(pf.text)) return MatchResult.NoMatch(Reject.PF_INVALID)
+        if (!PLATFORM.matches(pf.text) || platformValue(pf.text).toInt() > MAX_PLATFORM) return MatchResult.NoMatch(Reject.PF_INVALID)
+        val pfValue = platformValue(pf.text)
         // The platform must not also be plausibly owned by another row.
         if (others.any { onRow(it.box, pf.box) }) return MatchResult.NoMatch(Reject.PF_OTHER_ROW)
 
@@ -123,7 +147,7 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
         if (clipped(tgt.box, frame) || clipped(pf.box, frame)) return MatchResult.NoMatch(Reject.CLIPPED)
 
         return MatchResult.Match(
-            Candidate(tgt.text, pf.text, times[0].text, tgt.box, pf.box, layout, h, gap, anchors.map { it.box })
+            Candidate(tgt.text, pfValue, times[0].text, tgt.box, pf.box, layout, h, gap, anchors.map { it.box })
         )
     }
 
@@ -134,11 +158,21 @@ class PairMatcher(private val cfg: MatchConfig = MatchConfig()) {
         /** Header aliases (exact after uppercasing and dropping dots/colons). Body tokens are never normalised. */
         val TRAIN_HEADERS = setOf("TRAIN", "TRAINNO", "TRNO")
         val TIME_HEADERS = setOf("TIME", "DEP", "DEPT", "DEPARTURE", "ETD")
-        val PF_HEADERS = setOf("PF", "PLATFORM", "PLAT", "PLT")
+        val PF_HEADERS = setOf("PF", "PLATFORM", "PLAT", "PLT", "PFNO", "PLATFORMNO", "PFN0")
+        val AD_HEADERS = setOf("AD", "A/D")
+        val FLAGS = setOf("A", "D")
+        /**
+         * No Indian station has more than 23 platforms (Howrah). LED digit fonts make OCR read "06" as "86";
+         * anything above 25 is treated as a misread and refused rather than announced.
+         */
+        const val MAX_PLATFORM = 25
+        val NUMBER_WORDS = setOf("NO", "N0", "NUMBER", "#")
+        /** "06" on a board is platform 6. */
+        fun platformValue(text: String) = text.trimStart('0')
         val DEST_HEADERS = setOf("DESTINATION", "DEST")
         fun norm(t: String) = t.trim().uppercase().replace(".", "").replace(":", "")
         val TRAIN_ID = Regex("^[0-9]{5}$")
-        val PLATFORM = Regex("^[1-9][0-9]?$")
+        val PLATFORM = Regex("^0?[1-9][0-9]?$")
         val TIME = Regex("^([01][0-9]|2[0-3]):[0-5][0-9]$")
     }
 }
