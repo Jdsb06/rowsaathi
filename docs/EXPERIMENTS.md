@@ -107,6 +107,27 @@ The old and new configs produced identical tables on these seeds. The 4 false re
 
 Below about 12 px digit height, header detection is unreliable and the app refuses. It does not answer wrongly. In practice that means: move closer or zoom. No wrong answer occurred anywhere in the sweep.
 
+**v5 (seed base 21000, after ADR-014):** A 59/60 correct, 47 wrong. B 59/60, 8 wrong. C 58/60, **0 wrong**, 60/60 refusals. D 57/60, **0 wrong**, 60/60 refusals. This is the first held-out case where C and D differ: D refused one board that C answered correctly.
+
+## Live camera tests (real optics, Redmi Note 13 Pro+, 2026-12-17)
+
+**Setup:** the demo boards were shown full-screen on a laptop display, with the phone propped about 50 cm away at an angle, in indoor light. Scans were triggered over adb, 5.5 s apart, with no human touching the phone. Raw log: `bench/results/live-laptop-screen-redmi.log`. The truth for each board was known in advance.
+
+| board | truth | scans | correct answers | wrong answers | refusals |
+|---|---|---|---|---|---|
+| clear (3 rows) | 6 | 20 | 15 | 0 | 5 (3 strip mismatch, 1 framing, 1 platform unclear) |
+| platform 6 covered, neighbours visible | refuse | 15 | — | **0** | 15 (14 platform unclear, 1 framing) |
+| rows reordered | 6 | 10 | 10 | 0 | 0 |
+| five rows | 6 | 10 | 10 | 0 | 0 |
+| 12627 now on platform 12 | 12 | 15 | 12 (all "12") | 0 | 3 (framing) |
+| **total** | | **70** | **47 / 55 answerable (85%)** | **0** | **15 / 15 must-refuse** |
+
+Tap to spoken result, for successful reads (n = 47): **p50 621 ms, p95 1045 ms**, minimum 568 ms, maximum 2894 ms.
+
+An earlier live batch, before ADR-014, gave 27 correct answers, 0 wrong and 21 STRIP_UNSAFE refusals out of 45 scans on answerable boards. That batch did not log the answer itself.
+
+**Honest reading:** a laptop screen is not a station board. There is no glare from the sky, no LED dot matrix and no distance. On real optics the isolated reread has so far added only refusals (3 strip mismatches in batch 2). It has not caught a wrong answer that three-frame agreement missed.
+
 ### What this does and does not show
 1. **Strict geometry removes most wrong-row answers.** A borrows a neighbouring row's platform in every covered-PF case (12/12 wrong). B refuses all of them.
 2. **Three-frame consensus removes the rest in this test set.** All 8 of B's remaining wrong answers are mid-scan display changes, which a single frame cannot detect. Consensus also recovers two low-contrast frames that B refused.

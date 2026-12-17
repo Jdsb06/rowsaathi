@@ -1,0 +1,70 @@
+clear RowSaathiMetrics: retry:FRAMING tap→result 4081 ms frames 18 matched 5 strip 0 ms
+clear RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4056 ms frames 19 matched 4 strip 0 ms
+clear RowSaathiMetrics: read tap→result 2894 ms frames 13 matched 3 strip 60 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 1221 ms frames 6 matched 5 strip 50 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 626 ms frames 3 matched 3 strip 52 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 575 ms frames 3 matched 3 strip 49 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 618 ms frames 3 matched 3 strip 59 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 612 ms frames 3 matched 3 strip 51 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 607 ms frames 3 matched 3 strip 56 ms answer=12627/6
+clear RowSaathiMetrics: retry:STRIP_MISMATCH tap→result 618 ms frames 3 matched 3 strip 68 ms
+clear RowSaathiMetrics: retry:STRIP_MISMATCH tap→result 590 ms frames 3 matched 3 strip 57 ms
+clear RowSaathiMetrics: read tap→result 618 ms frames 3 matched 3 strip 51 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 587 ms frames 3 matched 3 strip 48 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 630 ms frames 3 matched 3 strip 60 ms answer=12627/6
+clear RowSaathiMetrics: retry:STRIP_MISMATCH tap→result 609 ms frames 3 matched 3 strip 63 ms
+clear RowSaathiMetrics: read tap→result 597 ms frames 3 matched 3 strip 48 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 651 ms frames 3 matched 3 strip 70 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 627 ms frames 3 matched 3 strip 74 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 628 ms frames 3 matched 3 strip 62 ms answer=12627/6
+clear RowSaathiMetrics: read tap→result 629 ms frames 3 matched 3 strip 61 ms answer=12627/6
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4037 ms frames 18 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4044 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4094 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4073 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4071 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:FRAMING tap→result 4048 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4033 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4061 ms frames 18 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4046 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4051 ms frames 18 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4053 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4104 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4048 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4040 ms frames 19 matched 0 strip 61 ms
+covered RowSaathiMetrics: retry:PLATFORM_UNCLEAR tap→result 4054 ms frames 18 matched 0 strip 61 ms
+reordered RowSaathiMetrics: read tap→result 1045 ms frames 5 matched 4 strip 48 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 649 ms frames 3 matched 3 strip 56 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 610 ms frames 3 matched 3 strip 61 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 613 ms frames 3 matched 3 strip 64 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 593 ms frames 3 matched 3 strip 60 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 617 ms frames 3 matched 3 strip 58 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 619 ms frames 3 matched 3 strip 61 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 602 ms frames 3 matched 3 strip 59 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 669 ms frames 3 matched 3 strip 62 ms answer=12627/6
+reordered RowSaathiMetrics: read tap→result 1027 ms frames 5 matched 4 strip 52 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 572 ms frames 3 matched 3 strip 54 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 589 ms frames 3 matched 3 strip 52 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 587 ms frames 3 matched 3 strip 52 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 635 ms frames 3 matched 3 strip 63 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 602 ms frames 3 matched 3 strip 60 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 622 ms frames 3 matched 3 strip 54 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 661 ms frames 3 matched 3 strip 62 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 673 ms frames 3 matched 3 strip 73 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 636 ms frames 3 matched 3 strip 53 ms answer=12627/6
+five RowSaathiMetrics: read tap→result 665 ms frames 3 matched 3 strip 64 ms answer=12627/6
+pf12 RowSaathiMetrics: read tap→result 668 ms frames 3 matched 3 strip 61 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 595 ms frames 3 matched 3 strip 56 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 651 ms frames 3 matched 3 strip 55 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 586 ms frames 3 matched 3 strip 64 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 621 ms frames 3 matched 3 strip 63 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 648 ms frames 3 matched 3 strip 67 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 656 ms frames 3 matched 3 strip 63 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 568 ms frames 3 matched 3 strip 52 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 625 ms frames 3 matched 3 strip 63 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 568 ms frames 3 matched 3 strip 57 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 583 ms frames 3 matched 3 strip 57 ms answer=12627/12
+pf12 RowSaathiMetrics: read tap→result 600 ms frames 3 matched 3 strip 60 ms answer=12627/12
+pf12 RowSaathiMetrics: retry:FRAMING tap→result 4046 ms frames 19 matched 0 strip 60 ms
+pf12 RowSaathiMetrics: retry:FRAMING tap→result 4043 ms frames 19 matched 0 strip 60 ms
+pf12 RowSaathiMetrics: retry:FRAMING tap→result 4091 ms frames 19 matched 0 strip 60 ms
