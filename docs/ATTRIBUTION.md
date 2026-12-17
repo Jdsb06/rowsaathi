@@ -9,3 +9,20 @@
 | JUnit 4 | 4.13.2 | EPL-1.0 (test only) |
 
 Board fixtures in `fixtures/` are wholly original synthetic images with fictional destinations.
+
+## Real station-board photos (test material only)
+
+The real-photo evaluation (`RealPhotoBench`, `RealOcrReplay`) uses these photographs from Wikimedia Commons. The photos themselves are **not** stored in this repository; `bench/push_real.sh` copies local crops to a test device. `app/src/test/resources/real/ocr-frames.txt` holds the text ML Kit recognised on crops of photos 2, 3, 7 and 8, and `truth.csv` holds platform numbers we read off those photos by eye. Both are derived from the photos and are shared under the same licence as the photo they come from.
+
+| # | Photo | Author | Licence |
+|---|---|---|---|
+| 1 | [CST train Information board](https://commons.wikimedia.org/wiki/File:CST_train_Information_board.jpg) | Superfast1111 | CC BY-SA 3.0 |
+| 2 | [Display board for Train Time Table at Howrah Station](https://commons.wikimedia.org/wiki/File:Display_board_for_Train_Time_Table_at_Howrah_Station_P_20171110_180806.jpg) | Sumita Roy Dutta | CC BY-SA 4.0 |
+| 3 | [Lucknow NR railway station train status board](https://commons.wikimedia.org/wiki/File:Lucknow_NR_railway_station_train_status_board.jpg) | Ravi Dwivedi | CC BY-SA 4.0 |
+| 4 | [Mumbai Central arrival board](https://commons.wikimedia.org/wiki/File:Mumbai_Central_arrival_board.jpg) | Superfast1111 | CC BY-SA 3.0 |
+| 5 | [Train Display Board at Visakhapatnam Railway station](https://commons.wikimedia.org/wiki/File:Train_Display_Board_at_Visakhapatnam_Railway_station.jpg) | Adityamadhav83 | CC BY-SA 3.0 |
+| 6 | [Train Information Board at Jadabpur](https://commons.wikimedia.org/wiki/File:Train_Information_Board_at_Jadabpur.jpg) | Vikashanand.iisc | CC BY-SA 4.0 |
+| 7 | [Train status board at Delhi Junction railway station](https://commons.wikimedia.org/wiki/File:Train_status_board_at_Delhi_Junction_railway_station.jpg) | Ravi Dwivedi | CC BY-SA 4.0 |
+| 8 | [Train status board at New Delhi Railway Station, India](https://commons.wikimedia.org/wiki/File:Train_status_board_at_New_Delhi_Railway_Station,_India.jpg) | Ravi Dwivedi | CC BY-SA 4.0 |
+
+Licences: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The crops are cropped and scaled versions of the originals; no other changes.
