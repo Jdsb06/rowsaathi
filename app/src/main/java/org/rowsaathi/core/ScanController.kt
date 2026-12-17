@@ -13,6 +13,8 @@ class ScanController(
     private val deadlineNanos: Long = 4_000_000_000L,
     private val consensusFactory: () -> Consensus = { Consensus() },
 ) {
+    /** Diagnostics for the metrics log only. */
+    var lastStripWhy: String = ""
     sealed interface State {
         data object Idle : State
         data class Scanning(val votes: Int, val lastReject: Reject?) : State
@@ -60,7 +62,7 @@ class ScanController(
         state = when (val s = consensus.offer(r, frame)) {
             is Consensus.State.Collecting -> State.Scanning(s.votes, (r as? MatchResult.NoMatch)?.reason)
             Consensus.State.Changed -> State.Retry(RetryReason.DISPLAY_CHANGED)
-            is Consensus.State.Agreed -> stripCheck.plan(s.candidate, frame.width, frame.height)
+            is Consensus.State.Agreed -> stripCheck.plan(s.candidate, frame.width, frame.height).also { if (it == null) lastStripWhy = stripCheck.lastPlanWhy }
                 ?.let { State.CheckingStrip(s.candidate, it) } ?: State.Retry(RetryReason.STRIP_UNSAFE)
         }
         return state

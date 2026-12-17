@@ -225,7 +225,9 @@ class MainActivity : AppCompatActivity() {
     private fun metric(outcome: String) {
         val ms = (SystemClock.elapsedRealtimeNanos() - tapNanos) / 1_000_000
         lastOutcome = "$outcome tap→result ${ms} ms frames ${scan.framesSeen} matched ${scan.framesMatched} strip ${lastStripMs} ms"
-        android.util.Log.i("RowSaathiMetrics", lastOutcome)
+        val pf = (scan.state as? State.Read)?.candidate?.let { " answer=${it.train}/${it.pf}" } ?: ""
+        val why = if (outcome.contains("STRIP_UNSAFE")) " why=${scan.lastStripWhy}" else ""
+        android.util.Log.i("RowSaathiMetrics", lastOutcome + pf + why)
         b.debugText.text = lastOutcome
     }
 
@@ -233,6 +235,18 @@ class MainActivity : AppCompatActivity() {
         val sorted = ocrTimes.sorted()
         b.debugText.text = "ocr ${frame.ocrMillis} ms  p50 ${sorted[sorted.size / 2]} ms  n=${sorted.size}  " +
             "accepted ${camera.acceptedFrames} dropped ${camera.droppedFrames}  ${frame.width}x${frame.height}\n$lastOutcome"
+    }
+
+    // Keep the screen awake while the app is in front: a user aiming at a board should not lose the
+    // preview to the lock screen mid-scan. Released automatically when the activity leaves the screen.
+    override fun onResume() {
+        super.onResume()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    override fun onPause() {
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        super.onPause()
     }
 
     override fun onStop() {

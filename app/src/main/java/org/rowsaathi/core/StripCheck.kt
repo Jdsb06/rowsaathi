@@ -16,7 +16,7 @@ import kotlin.math.sin
  * check (does the answer survive removing neighbouring rows?), not an independent oracle.
  */
 class StripCheck(
-    private val heightFactor: Float = 0.80f,
+    private val heightFactor: Float = 1.00f,
     private val gapFactor: Float = 0.45f,
     private val marginPx: Float = 2f,
     /** Upscale the strip so a train digit is ≈ this many pixels tall (ML Kit wants ~16 px+ per glyph). */
@@ -59,21 +59,29 @@ class StripCheck(
         }
     }
 
+    /** Why the last plan() returned null (diagnostics only; never used for decisions). */
+    var lastPlanWhy: String = ""
+        private set
+
     fun plan(c: Candidate, frameWidth: Int, frameHeight: Int): Strip? {
         val halfH = minOf(heightFactor * c.trainBox.height, gapFactor * c.rowGap)
         val px = c.trainBox.centerX; val py = c.trainBox.centerY
         val angle = atan(c.layout.slope)
         val probe = Strip(py - halfH, py + halfH, frameWidth, angle, px, py, 1f, 0f)
-        if (probe.top < 0 || probe.bottom > frameHeight) return null
+        if (probe.top < 0 || probe.bottom > frameHeight) { lastPlanWhy = "band off frame"; return null }
         fun deskewed(b: Box): Box {
             val p = listOf(probe.deskew(b.left, b.top), probe.deskew(b.right, b.top), probe.deskew(b.left, b.bottom), probe.deskew(b.right, b.bottom))
             return Box(p.minOf { it.first }, p.minOf { it.second }, p.maxOf { it.first }, p.maxOf { it.second })
         }
         val band = Box(0f, probe.top, frameWidth.toFloat(), probe.bottom)
         // Both ends of the row must fit inside the ID-derived band…
-        if (!band.contains(deskewed(c.trainBox).inset(-marginPx)) || !band.contains(deskewed(c.pfBox).inset(-marginPx))) return null
+        val dt = deskewed(c.trainBox); val dp = deskewed(c.pfBox)
+        if (!band.contains(dt.inset(-marginPx)) || !band.contains(dp.inset(-marginPx))) {
+            lastPlanWhy = "end outside band: band=${band.top.toInt()}..${band.bottom.toInt()} id=${dt.top.toInt()}..${dt.bottom.toInt()} pf=${dp.top.toInt()}..${dp.bottom.toInt()} idH=${c.trainBox.height.toInt()} gap=${c.rowGap.toInt()} slope=${"%.3f".format(c.layout.slope)}"
+            return null
+        }
         // …and no other row's ID may intrude.
-        if (c.anchors.any { it != c.trainBox && deskewed(it).intersects(band) }) return null
+        if (c.anchors.any { it != c.trainBox && deskewed(it).intersects(band) }) { lastPlanWhy = "neighbour intrudes"; return null }
         val scale = (targetGlyphPx / c.trainBox.height).coerceIn(1f, maxScale)
         return probe.copy(scale = scale, pad = 0.5f * c.trainBox.height * scale)
     }
