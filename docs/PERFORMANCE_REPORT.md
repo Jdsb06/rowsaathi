@@ -24,3 +24,17 @@ Warm OCR p50 ≈ 460 ms, p95 ≈ 570 ms (n = 212). These numbers are only for co
 | ≥ 48/60 correct clear scans | replay 59/60 answerable (synthetic); live pending |
 | 0 wrong announcements | replay 0/120 (synthetic, v2); live pending |
 | Offline operation | bundled model; airplane-mode run pending |
+
+## Live app on the phone, no board in view (2026-12-17 09:53 IST, debug build)
+
+Redmi Note 13 Pro+ 5G, Android 16, USB-powered, battery 85%. The camera faced a dark surface, so every scan correctly ended in `retry:FRAMING` at the 4 s deadline. This measures startup, memory and frame throughput. It does not measure recognition.
+
+| metric | value |
+|---|---|
+| cold start (`am start -S -W`, TotalTime), 9 runs | 676–974 ms, median 876 ms |
+| frames accepted per 4 s scan (gate ≥200 ms, one OCR call in flight) | 18–20 (about 4.75/s) |
+| memory while scanning (`dumpsys meminfo` TOTAL PSS), 5 scans | 181.7–194.5 MB, no upward trend |
+| Java heap during scanning | about 17 MB |
+| deadline accuracy (tap → refusal) | 4052–4071 ms for a 4000 ms deadline |
+
+The release build has not been measured yet. Installing it over the debug build needs an uninstall, because the two builds are signed with different keys. Tap→result with a real board is still to be measured with the owner.
