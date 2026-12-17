@@ -67,3 +67,23 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Choice:** half-height = min(1.0 × ID height, 0.45 × row gap), up from 0.8 × ID height. The band is still derived only from the train ID and the header slope. The neighbour-intrusion check and the row-gap cap are unchanged.
 - **Also:** `FLAG_KEEP_SCREEN_ON` while the activity is resumed, because the phone locking mid-test broke a scan batch. It's released in onPause.
 - **Evidence:** live batch 2 (70 scans) gave 0 STRIP_UNSAFE and 0 wrong answers. The new held-out synthetic run v5 (seed 21000) still gave 0 wrong for C and D.
+
+## ADR-015 · Real Indian board layouts (2026-12-17)
+- **Finding (Wikimedia Commons photos of real boards at Lucknow, Delhi Jn, New Delhi and Howrah; 27 labelled train/platform pairs; emulator, same bundled ML Kit model as the phone):** before this change every case was refused, mostly HEADERS_MISSING / HEADERS_DUPLICATED, with 0 wrong. Causes found in the recognised text:
+  1. LED boards draw adjacent cells so tightly that ML Kit returns them as one word: `22:45A2` (time, arrival/departure flag, platform), `ADPFNo` (two headers), `D06`.
+  2. Headers read `Train No. | Train Name | Exp.Time | A/D | PF No.`: two TRAIN headers, a TIME header with a prefix, and "PF No.".
+  3. Rows nearly touch: the gap between row centres is about 1.1× the recognised box height (our limit was 1.4×).
+  4. Platform numbers are centred under "PF No.", not left-aligned, and an A/D flag column sits just left of them.
+- **Choices:**
+  - `TokenSplit` splits a word only when it exactly matches a known merged-cell pattern and ML Kit gave a box for every character; each part keeps its own character boxes. Anything else is left whole, so an unknown format is refused, not guessed.
+  - Headers: `TRAIN` followed by `NO`/`NUMBER` is the train-number header and `TRAIN NAME` bounds that column; `…TIME` words up to 8 letters are time headers; `PFNO`/`PLATFORMNO` are platform headers.
+  - A lone `A`/`D` is never a platform. When an A/D header sits between TIME and PF, the PF column's left tolerance is narrowed so the flags stay outside it. A cell may start anywhere under the PF header's width.
+  - `06` is platform 6. Platform numbers above 25 are refused: no Indian station has more than 23 platforms, and LED fonts make OCR read `06` as `86`.
+  - Row gap limit 1.0× box height (was 1.4×): rows are refused only when their boxes overlap. Row assignment tolerance is unchanged (≤ 0.32 × gap).
+  - Strip band may reach the neighbour's box edge, not past it (the neighbour-intrusion check is unchanged), and the far PF glyph may poke out of the band by up to 0.2 × its height. The strip still comes only from train IDs and the header slope; it is a veto and cannot change an answer.
+- **Evidence:**
+  - Unit tests: 11 new, 51 in total, all passing (merged cells, Lucknow-style board, leading zero, implausible platform, flags, duplicate headers without "No.").
+  - `RealOcrReplay`: the 27 recorded real frames, each checked against every labelled train on its board (221 pairs), give 36 correct, **0 wrong**, 185 refused (was 0 correct, 0 wrong).
+  - `RealPhotoBench` full pipeline on the same photos: single first frame 3/27 correct, 0 wrong; full pipeline (3-frame agreement + strip reread) 0 correct, **0 wrong**, 27 refused. The remaining blockers are LED digit misreads (`04340` read as `S4348`), touching rows that defeat the isolated reread, and the New Delhi/Howrah boards' headers not being read at all.
+  - Held-out synthetic regression v6 (new seed base 25000, 120 cases, emulator, frozen commit in `bench/results/FROZEN_CONFIG_COMMIT_v6`): full pipeline D 59/60 correct, **0 wrong**, 60/60 must-refuse cases refused (v5 on the phone: 57/60, 0 wrong, 60/60). The rules did not loosen safety on the synthetic set.
+- **Honest status:** RowSaathi now understands real Indian board layouts and stays safe on them, but on these photos it does not yet give answers through the full pipeline. A live field test is planned (docs/STATION_TEST_PLAN.md).

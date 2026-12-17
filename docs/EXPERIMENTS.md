@@ -134,3 +134,26 @@ An earlier live batch, before ADR-014, logged 41 scans on answerable boards: 17 
 3. **The isolated reread showed no incremental benefit here.** C and D never disagree in either test run or in dev r2. It costs about 0.5 extra OCR calls per scan (about 30 ms at p50). Our hypothesis was that the reread catches wrong-row associations that survive geometry and consensus. These synthetic hazards did not produce any such case, so **we have no evidence yet that the reread improves reliability**. We keep it because it is cheap, and because the failure mode it guards against comes from real optics, which rendered boards do not reproduce: glare, LED segment bleed between rows, OCR merging tokens across lines. Testing that is the priority for real-board trials.
 4. With 0 wrong answers in 120 correlated synthetic cases, a rough independent-trial bound (rule of three) would be under 2.5%, but these cases are **not** independent draws from real stations. Do not read this as a field error rate.
 5. The single false refusal (near_ids-8) refused in all of B, C and D. A refusal costs the user a rescan, never a wrong platform.
+
+## Test v6: after ADR-015 (Indian board layouts), seed base 25000, emulator
+
+Frozen commit: `bench/results/FROZEN_CONFIG_COMMIT_v6`. Run on the API 36 emulator (the phone was off USB), same bundled ML Kit model. Summary: `bench/results/test6-emulator.summary.txt`.
+
+| Pipeline | Correct (of 60 answerable) | Wrong answers | Correct refusals (of 60) |
+|---|---|---|---|
+| A nearest number | 59 | 47 | 14 |
+| B single-frame geometry | 58 | 8 | 52 |
+| C + 3-frame agreement | 59 | **0** | 60 |
+| D + strip reread (app) | 59 | **0** | 60 |
+
+## Real station-board photos (separate from the synthetic experiment)
+
+Eight Wikimedia Commons photos of real Indian boards (credits in ATTRIBUTION.md). Four were legible enough to label by eye: Lucknow (9 trains), Delhi Jn (10), New Delhi (6), Howrah (2, one illegible and labelled must-refuse): 27 cases. Each photo is fitted into the 1280×720 analysis frame with small jitter (`RealPhotoBench`, emulator). Results files: `bench/results/real/`.
+
+| | Before ADR-015 | After ADR-015 |
+|---|---|---|
+| Single first frame (B): correct / wrong | 0 / 0 | 3 / 0 |
+| Full app pipeline (D): correct / wrong | 0 / 0 | 0 / 0 |
+| Recorded real frames replayed on every labelled train (221 pairs, `RealOcrReplay`): correct / wrong | 0 / 0 | 36 / 0 |
+
+Not a single wrong platform on real boards, before or after. But the full pipeline still refuses every real photo. Why: LED digits misread (`04340` → `S4348`), rows so tight that the isolated reread can't separate them, and two boards whose headers aren't recognised. This is the main open limitation, and the reason for the station field test.
