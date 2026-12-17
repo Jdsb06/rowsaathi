@@ -86,6 +86,7 @@ class MainActivity : AppCompatActivity() {
             // A zoom change moves every box: start the scan over rather than mixing frames.
             if (scan.state !is State.Idle && scan.state !is State.Read && scan.state !is State.Retry) startScan()
         }
+        b.resultCard.setOnClickListener { b.resultCard.isVisible = false }
         b.repeatButton.setOnClickListener { (scan.state as? State.Read)?.let { out.say(b.statusText, spoken(it)) } }
 
         if (hasCamera()) startCamera() else askCamera.launch(Manifest.permission.CAMERA)
@@ -133,6 +134,18 @@ class MainActivity : AppCompatActivity() {
         stripBitmap?.recycle(); stripBitmap = null
         b.repeatButton.isVisible = false
         b.overlay.clear()
+        b.resultCard.isVisible = false; b.resultStrip.setImageDrawable(null)
+    }
+
+    /** Shows the big answer card; [big] is the platform number, or "Scan again" for a refusal. */
+    private fun showCard(label: String, big: String, sub: String, ok: Boolean, spokenText: String) {
+        b.resultLabel.text = label
+        b.resultBig.text = big
+        b.resultBig.setTextColor(getColor(if (ok) R.color.mint else R.color.amber))
+        b.resultSub.text = sub
+        b.resultCard.contentDescription = spokenText
+        b.resultCard.isVisible = true
+        b.resultCard.accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
     }
 
     private fun onFrame(frame: OcrFrame, bmp: Bitmap?) {
@@ -193,6 +206,10 @@ class MainActivity : AppCompatActivity() {
                 b.stripImage.setImageBitmap(stripBitmap); b.stripImage.isVisible = stripBitmap != null
                 b.stripImage.contentDescription = getString(R.string.strip_desc, st.candidate.train, st.candidate.pf)
                 b.repeatButton.isVisible = true
+                b.stripImage.isVisible = false
+                b.resultStrip.setImageBitmap(stripBitmap); b.resultStrip.isVisible = stripBitmap != null
+                showCard(getString(R.string.card_platform_label, st.candidate.train), st.candidate.pf,
+                    getString(R.string.card_sub, time), true, spoken(st))
                 out.pulseSuccess(b.statusText)
                 out.say(b.statusText, spoken(st))
                 main.removeCallbacks(expire); main.postDelayed(expire, 30_000)
@@ -208,7 +225,10 @@ class MainActivity : AppCompatActivity() {
                     RetryReason.FRAMING -> getString(R.string.retry_framing)
                     else -> getString(R.string.retry_unclear)
                 }
-                out.pulseRefusal(b.statusText)
+                showCard(b.statusText.text.toString(), getString(R.string.card_refuse_big),
+                    getString(R.string.card_refuse_sub), false, b.statusText.text.toString())
+                out.feel(b.statusText, if (st.why == RetryReason.TARGET_NOT_FOUND || st.why == RetryReason.FRAMING)
+                    AccessibleOutput.Feel.NOT_VISIBLE else AccessibleOutput.Feel.UNCLEAR)
                 out.say(b.statusText, b.statusText.text.toString())
                 metric("retry:${st.why}")
             }

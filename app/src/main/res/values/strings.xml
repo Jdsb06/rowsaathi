@@ -29,4 +29,8 @@ Scanned at %3$s. Confirm changes with staff.</string>
     <string name="zoom_in">Zoom 2×</string>
     <string name="zoom_out">Zoom 1×</string>
     <string name="zoom_now">Zoom %1$s×</string>
+    <string name="card_platform_label">Train %1$s · Platform</string>
+    <string name="card_sub">Scanned at %1$s. Confirm changes with staff. Tap to scan again.</string>
+    <string name="card_refuse_big">Scan again</string>
+    <string name="card_refuse_sub">No platform was announced. Tap to go back to the camera.</string>
 </resources>

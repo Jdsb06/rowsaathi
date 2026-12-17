@@ -156,6 +156,66 @@
             android:textSize="12sp"
             android:fontFamily="monospace" />
 
+
+        <!-- Big, high-contrast answer card. Covers the preview once a scan ends, so the answer
+             can be read at arm's length; tap anywhere on it to go back to the camera. -->
+        <LinearLayout
+            android:id="@+id/resultCard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/midnight"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/resultLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/warm_white"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/resultBig"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="400sp"
+                android:autoSizeMinTextSize="40sp"
+                android:autoSizeTextType="uniform"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:textColor="@color/mint"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/resultSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/warm_white"
+                android:textSize="22sp" />
+
+            <ImageView
+                android:id="@+id/resultStrip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:adjustViewBounds="true"
+                android:background="@color/mint"
+                android:maxHeight="120dp"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/permissionPanel"
             android:layout_width="match_parent"

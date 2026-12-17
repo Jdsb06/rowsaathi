@@ -43,13 +43,29 @@ class AccessibleOutput(private val context: Context) : TextToSpeech.OnInitListen
 
     fun stop() { tts?.stop() }
 
-    fun pulseSuccess(view: View) {
-        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
+    /**
+     * Distinct vibration patterns so the outcome can be felt without sound or sight:
+     * FOUND = two long pulses, UNCLEAR = three short pulses, NOT_VISIBLE = one short pulse.
+     * Falls back to standard haptic feedback if the device has no vibrator.
+     */
+    enum class Feel(val pattern: LongArray) {
+        FOUND(longArrayOf(0, 400, 200, 400)),
+        UNCLEAR(longArrayOf(0, 120, 120, 120, 120, 120)),
+        NOT_VISIBLE(longArrayOf(0, 150)),
     }
 
-    fun pulseRefusal(view: View) {
-        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.KEYBOARD_TAP)
+    private val vibrator: android.os.Vibrator? =
+        if (Build.VERSION.SDK_INT >= 31) (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+        else @Suppress("DEPRECATION") (context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator)
+
+    fun feel(view: View, f: Feel) {
+        val v = vibrator
+        if (v != null && v.hasVibrator()) v.vibrate(android.os.VibrationEffect.createWaveform(f.pattern, -1))
+        else view.performHapticFeedback(if (f == Feel.FOUND) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP)
     }
+
+    fun pulseSuccess(view: View) = feel(view, Feel.FOUND)
+    fun pulseRefusal(view: View) = feel(view, Feel.UNCLEAR)
 
     fun shutdown() { tts?.stop(); tts?.shutdown(); tts = null }
 
