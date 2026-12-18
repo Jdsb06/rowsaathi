@@ -36,6 +36,8 @@ class ScanController(
     var framesMatched = 0; private set
     var framesSeen = 0; private set
     val rejectCounts = HashMap<Reject, Int>()
+    /** Last frame the matcher rejected (diagnostics only: its tokens go to the debug log on a refusal). */
+    var lastRejectedFrame: OcrFrame? = null; private set
 
     private var consensus = consensusFactory()
     private var startNanos = 0L
@@ -46,7 +48,7 @@ class ScanController(
         this.target = target
         consensus = consensusFactory()
         startNanos = nowNanos
-        framesSeen = 0; framesMatched = 0; rejectCounts.clear()
+        framesSeen = 0; framesMatched = 0; rejectCounts.clear(); lastRejectedFrame = null
         state = State.Scanning(0, null)
         return generation
     }
@@ -58,7 +60,7 @@ class ScanController(
         if (gen != generation || state !is State.Scanning) return state
         framesSeen++
         val r = matcher.match(frame, target)
-        if (r is MatchResult.NoMatch) rejectCounts.merge(r.reason, 1, Int::plus) else framesMatched++
+        if (r is MatchResult.NoMatch) { rejectCounts.merge(r.reason, 1, Int::plus); lastRejectedFrame = frame } else framesMatched++
         state = when (val s = consensus.offer(r, frame)) {
             is Consensus.State.Collecting -> State.Scanning(s.votes, (r as? MatchResult.NoMatch)?.reason)
             Consensus.State.Changed -> State.Retry(RetryReason.DISPLAY_CHANGED)

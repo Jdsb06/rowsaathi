@@ -64,6 +64,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
+        // Edge-to-edge (targetSdk 36): pad for the status/navigation bars and the keyboard ourselves.
+        // While the keyboard is up, the camera pane steps aside so the train number being typed stays
+        // in view above the keyboard.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.root) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            val typing = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(ime.bottom, bars.bottom))
+            b.cameraPane.isVisible = !typing
+            insets
+        }
         reader = MlKitReader()
         out = AccessibleOutput(this)
         camera = CameraSession(this, reader)
@@ -249,6 +260,9 @@ class MainActivity : AppCompatActivity() {
         val why = (if (outcome.contains("STRIP_UNSAFE")) " why=${scan.lastStripWhy}" else "") +
             (if (scan.rejectCounts.isNotEmpty()) " rejects=" + scan.rejectCounts.entries.joinToString(",") { "${it.key}:${it.value}" } else "")
         android.util.Log.i("RowSaathiMetrics", lastOutcome + pf + why)
+        if (outcome.startsWith("retry")) scan.lastRejectedFrame?.let { f ->
+            android.util.Log.d("RowSaathiTokens", f.tokens.joinToString(" | ") { "${it.text}@${it.box.left.toInt()},${it.box.top.toInt()},${it.box.right.toInt()},${it.box.bottom.toInt()}" })
+        }
         b.debugText.text = lastOutcome
     }
 
