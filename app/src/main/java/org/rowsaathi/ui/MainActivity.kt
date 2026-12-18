@@ -246,7 +246,8 @@ class MainActivity : AppCompatActivity() {
         val ms = (SystemClock.elapsedRealtimeNanos() - tapNanos) / 1_000_000
         lastOutcome = "$outcome tap→result ${ms} ms frames ${scan.framesSeen} matched ${scan.framesMatched} strip ${lastStripMs} ms"
         val pf = (scan.state as? State.Read)?.candidate?.let { " answer=${it.train}/${it.pf}" } ?: ""
-        val why = if (outcome.contains("STRIP_UNSAFE")) " why=${scan.lastStripWhy}" else ""
+        val why = (if (outcome.contains("STRIP_UNSAFE")) " why=${scan.lastStripWhy}" else "") +
+            (if (scan.rejectCounts.isNotEmpty()) " rejects=" + scan.rejectCounts.entries.joinToString(",") { "${it.key}:${it.value}" } else "")
         android.util.Log.i("RowSaathiMetrics", lastOutcome + pf + why)
         b.debugText.text = lastOutcome
     }

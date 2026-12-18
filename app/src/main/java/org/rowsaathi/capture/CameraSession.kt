@@ -80,7 +80,9 @@ class CameraSession(
                 val selector = ResolutionSelector.Builder()
                     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
                     .setResolutionStrategy(
-                        ResolutionStrategy(Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
+                        // Portrait: the upright frame is 1080 px wide, so a wide board keeps about the same digit
+                        // size it had at 1280×720 in landscape (ADR-016).
+                        ResolutionStrategy(Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
                     ).build()
                 val preview = Preview.Builder().setResolutionSelector(selector).build()
                     .also { it.surfaceProvider = previewView.surfaceProvider }

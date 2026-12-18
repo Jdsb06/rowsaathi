@@ -35,7 +35,7 @@ class ScanController(
     /** Counters for metrics (per scan). */
     var framesMatched = 0; private set
     var framesSeen = 0; private set
-    private val rejectCounts = HashMap<Reject, Int>()
+    val rejectCounts = HashMap<Reject, Int>()
 
     private var consensus = consensusFactory()
     private var startNanos = 0L

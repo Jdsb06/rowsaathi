@@ -87,3 +87,9 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
   - `RealPhotoBench` full pipeline on the same photos: single first frame 3/27 correct, 0 wrong; full pipeline (3-frame agreement + strip reread) 0 correct, **0 wrong**, 27 refused. The remaining blockers are LED digit misreads (`04340` read as `S4348`), touching rows that defeat the isolated reread, and the New Delhi/Howrah boards' headers not being read at all.
   - Held-out synthetic regression v6 (new seed base 25000, 120 cases, emulator, frozen commit in `bench/results/FROZEN_CONFIG_COMMIT_v6`): full pipeline D 59/60 correct, **0 wrong**, 60/60 must-refuse cases refused (v5 on the phone: 57/60, 0 wrong, 60/60). The rules did not loosen safety on the synthetic set.
 - **Honest status:** RowSaathi now understands real Indian board layouts and stays safe on them, but on these photos it does not yet give answers through the full pipeline. A live field test is planned (docs/STATION_TEST_PLAN.md).
+
+## ADR-016 · Portrait orientation (2026-12-19)
+- **Why:** people hold a phone upright, and one-handed use matters for the people RowSaathi is for. The landscape lock was there to give the camera a wide view of a wide board.
+- **Choice:** portrait lock. The camera preview takes the top half of the screen and the controls sit below it. The analysis resolution goes up from 1280×720 to 1920×1080, so the upright frame is 1080 px wide, and a board filling the width keeps about the digit size it had before.
+- **To measure:** tap-to-result latency at 1080p on the Redmi (OCR has 2.25× the pixels). All synthetic benches still use 1280×720 frames, so their results are unaffected.
+- **Also:** the metrics log now lists the matcher's reject counts for each scan, so live refusals can be diagnosed.
