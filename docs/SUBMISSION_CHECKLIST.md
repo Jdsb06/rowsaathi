@@ -2,33 +2,28 @@
 
 Deadline: **2026-12-20 23:59 IST** (portal: https://iqoobuilderscup.reskilll.com/portal/). Internal target: all five links ready by **Dec 20 18:00 IST**.
 
-Round 2 scoring (official site): technical merit and feasibility 35 · innovation 20 · business viability 20 · phone readiness 15 · presentation on the team video 10. At least two evaluators score each entry.
+Round 2 scoring (official site): technical merit and feasibility 35 · innovation 20 · business viability 20 · phone readiness 15 · presentation on the team video 10.
 
-| Task | Priority | Status (2026-12-17 01:15 IST) | Acceptance criteria |
-|---|---|---|---|
-| Private GitHub repository | P0 | Done | `Jdsb06/rowsaathi` private, no secrets tracked |
-| Android project | P0 | Done | debug + signed release build |
-| CameraX preview | P0 | Done on emulator; phone live check pending | Preview on the Redmi |
-| Offline OCR | P0 | Done; on-phone replay OCR p50 150 ms | Words + boxes on a real board in airplane mode |
-| Spatial matching | P0 | Done, 18 tests | Correct row; refuses ambiguity |
-| Isolated rereading | P0 | Done (deskewed, upscaled) | Strip from ID boxes only |
-| Temporal verification | P1 | Done | 3 frames; change ⇒ refuse |
-| Audio / haptics / refusal | P1 | Code done; phone check pending | Offline voice + pulse; refusal text |
-| Experimental evaluation | P1 | Done: 3 held-out runs on the phone | `docs/EXPERIMENTS.md` |
-| Live-camera measurements | P1 | **Morning, needs owner** | tap→result p50/p95, PSS, cold start, airplane mode |
-| Demo video | P0 | Script ready (`docs/DEMO_SCRIPT.md`) | Real footage incl. refusal |
-| Team video (solo) | P0 | Script ready (`docs/TEAM_VIDEO_SCRIPT.md`) | 60–120 s |
-| Pitch deck | P0 | Draft, 11 slides (Claude artifact) | Real screenshots added after the live session |
-| Prototype release (APK) | P0 | Signed APK built (28.3 MB) | Public download link verified while signed out |
-| Judge access to repo | P0 | **Owner decision**: private for now | Grant evaluator access, or go public with owner's yes |
-| AI credits / mentor | — | Unknown | Ask owner; draft email if not received |
-| Round 2 submission | P0 | Pending | Five links submitted, receipt saved |
+Status as of 2026-12-19 early morning IST.
 
-## Morning live session (about 30 min, owner + phone)
-1. Show `fixtures/boards/demo_1_clear.png` full-screen on the laptop, or print `demo_boards_print.pdf`.
-2. Install the latest build (no prompt now), and check that the preview shows the board.
-3. Scan 12627 on the clear board: expect platform 6, a pulse and the voice.
-4. Cover platform 6 with paper (or use `demo_2`): expect "Platform unclear".
-5. Scan with the airplane-mode toggle on.
-6. Measure 10 cold starts, 30 warm scans (tap→result log `RowSaathiMetrics`) and `dumpsys meminfo` during scanning.
-7. Record the phone screen with `adb shell screenrecord /sdcard/demo.mp4` (built in, up to 3 min a clip; scrcpy is not installed and would need sudo).
+| Deliverable / task | Status | Needs the owner? |
+|---|---|---|
+| App: matcher, consensus, strip reread, offline TTS, haptics | Done, 52 unit tests, CI green | No |
+| Inclusive UI (big card, vibration patterns, TalkBack, 200% font) | Done; checked on emulator and phone | No |
+| Portrait layout, number visible while typing | Done on emulator; **phone check needs installs approved** | Yes: approve "Install" on the Redmi |
+| Real Indian board layouts (ADR-015) | Done; 0 wrong on real photos, still refuses them | No |
+| "Platform unclear" refusals on clear live boards (ADR-017) | Fix done, held-out re-check on emulator; **live re-check needs phone** | Yes: phone facing the laptop board |
+| GitHub repo | `Jdsb06/rowsaathi`, private, up to date | **Decide**: make public, or add judges as collaborators |
+| Prototype link | Signed release APK (28.3 MB, CAMERA+VIBRATE only) rebuilt from the final commit | **Decide**: where to host (GitHub Release on a public repo, or Google Drive "anyone with link") |
+| Technical demo video (2:30–3:00) | Script ready (`docs/DEMO_SCRIPT.md`) | Yes: 20 min with phone + laptop; Do Not Disturb + airplane mode on |
+| Team video (60–120 s, solo) | Script ready (`docs/TEAM_VIDEO_SCRIPT.md`) | Yes: record yourself |
+| Pitch deck (8–10 slides) | Claude artifact, numbers current as of Dec 18 | Review; add portrait screenshots after the phone check |
+| Mentor call (Sat 19 Dec 12:30 IST, Sarika Purohit) | Prep doc ready | Yes: attend |
+| Station field test | Plan ready (`docs/STATION_TEST_PLAN.md`) | Optional: needs station permission |
+| Round 2 form | Not submitted | Yes: submit the five links, save the receipt |
+
+## Phone session for Saturday morning (about 30 min)
+1. Plug in the Redmi, unlock it, and approve the "Install" prompt for the latest build.
+2. Stand the phone upright about 40 cm from the laptop showing `fixtures/boards/demo_1_clear.png` full screen. Turn off or move any light that reflects on the laptop screen.
+3. Claude runs the portrait batch: 5 scans each on clear, covered, changed and reordered boards, and logs latency.
+4. Record the demo take (Do Not Disturb + airplane mode on) following `docs/DEMO_SCRIPT.md`.

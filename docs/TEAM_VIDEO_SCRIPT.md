@@ -19,8 +19,8 @@ That refusal is the point. A confident wrong platform is worse than no answer.
 **[0:50, to camera]**
 Why can I build this? I work close to the metal. I'm an operating systems TA, I've modified SQLite's query optimizer, built RDMA protocols and a RISC-V pipeline simulator, and I've been a finalist at Meta's PyTorch OpenEnv and Flipkart hackathons. So I treat this as an engineering problem: every stage is unit-tested, and I measure it.
 
-**[1:08, B-roll: results table]**
-On 120 held-out cases on this phone, the naive approach gave 48 wrong platforms. RowSaathi gave zero, and I report the parts that haven't proven themselves yet.
+**[1:08, B-roll: results table, then the big platform card]**
+On 360 held-out test cases on this phone, the naive approach gave 143 wrong platforms. RowSaathi gave zero, and it gave zero in 70 live scans too. I also report where it still falls short: real LED boards, which are my next test.
 
 **[1:20, to camera]**
 I want the phone to read the row I asked for, and tell me when it can't. That's RowSaathi.
