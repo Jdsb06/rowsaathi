@@ -23,9 +23,24 @@ class ConsensusAndStripTest {
     @Test fun rejectedFrameClearsStreak() {
         val c = Consensus()
         feed(c, Boards.frame(ts = 0)); feed(c, Boards.frame(ts = 250 * ms))
-        val covered = Boards.DEFAULT.toMutableList().also { it[1] = it[1].copy(pf = null) }
-        assertEquals(Consensus.State.Collecting(0), feed(c, Boards.frame(covered, ts = 500 * ms)))
+        val noTime = Boards.DEFAULT.toMutableList().also { it[1] = it[1].copy(time = null) }
+        assertEquals(Consensus.State.Collecting(0), feed(c, Boards.frame(noTime, ts = 500 * ms)))
         assertEquals(Consensus.State.Collecting(1), feed(c, Boards.frame(ts = 750 * ms)))
+    }
+
+    @Test fun unreadPlatformFrameNeitherVotesNorClears() {
+        // ADR-017: OCR sometimes drops a lone digit; that frame adds nothing and removes nothing.
+        val c = Consensus()
+        feed(c, Boards.frame(ts = 0)); feed(c, Boards.frame(ts = 250 * ms))
+        val covered = Boards.DEFAULT.toMutableList().also { it[1] = it[1].copy(pf = null) }
+        assertEquals(Consensus.State.Collecting(2), feed(c, Boards.frame(covered, ts = 500 * ms)))
+        assertTrue(feed(c, Boards.frame(ts = 750 * ms)) is Consensus.State.Agreed)
+    }
+
+    @Test fun boardWithPlatformAlwaysCoveredNeverAgrees() {
+        val c = Consensus()
+        val covered = Boards.DEFAULT.toMutableList().also { it[1] = it[1].copy(pf = null) }
+        for (i in 0 until 12) assertEquals(Consensus.State.Collecting(0), feed(c, Boards.frame(covered, ts = i * 250 * ms)))
     }
 
     @Test fun blankFlickerFrameNeitherVotesNorClears() {

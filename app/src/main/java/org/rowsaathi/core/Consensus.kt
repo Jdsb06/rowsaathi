@@ -14,7 +14,9 @@ class Consensus(
     /**
      * A frame in which the target simply is not seen (blank LED refresh, momentary occlusion) neither
      * votes nor clears the streak; the 1.6 s window still bounds the streak. Any frame that SEES the
-     * target but fails a check (missing/ambiguous PF, clipping…) still clears it. ADR-008.
+     * target but fails a check (ambiguous PF, clipping…) still clears it. ADR-008.
+     * Since ADR-017 a frame where the platform cell simply was not recognised (PF_MISSING) is also
+     * neutral: OCR drops lone single digits in some live frames, and a missing cell contributes no value.
      */
     private val skipTargetAbsentFrames: Boolean = true,
 ) {
@@ -39,7 +41,7 @@ class Consensus(
         val c = (result as? MatchResult.Match)?.candidate
         if (c == null) {
             val r = (result as MatchResult.NoMatch).reason
-            if (skipTargetAbsentFrames && (r == Reject.NO_TEXT || r == Reject.TARGET_NOT_FOUND)) return State.Collecting(streak.size)
+            if (skipTargetAbsentFrames && (r == Reject.NO_TEXT || r == Reject.TARGET_NOT_FOUND || r == Reject.PF_MISSING)) return State.Collecting(streak.size)
             streak.clear(); return State.Collecting(0)
         }
 
