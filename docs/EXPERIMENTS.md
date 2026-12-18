@@ -157,3 +157,14 @@ Eight Wikimedia Commons photos of real Indian boards (credits in ATTRIBUTION.md)
 | Recorded real frames replayed on every labelled train (221 pairs, `RealOcrReplay`): correct / wrong | 0 / 0 | 36 / 0 |
 
 Not a single wrong platform on real boards, before or after. But the full pipeline still refuses every real photo. Why: LED digits misread (`04340` → `S4348`), rows so tight that the isolated reread can't separate them, and two boards whose headers aren't recognised. This is the main open limitation, and the reason for the station field test.
+
+## Test v7: after ADR-017 (neutral PF_MISSING frames), seed base 29000, emulator
+
+| Pipeline | Correct (of 60) | Wrong answers | Correct refusals (of 60) |
+|---|---|---|---|
+| A | 60 | 46 | 14 |
+| B | 59 | 8 | 52 |
+| C | 59 | **0** | 60 |
+| D (app) | 57 | **0** | 60 |
+
+C vs D: the reread vetoed two correct answers (low_contrast-1, small_text-0). Summary: `bench/results/test7-emulator.summary.txt`.

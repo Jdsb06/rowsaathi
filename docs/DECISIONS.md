@@ -93,3 +93,9 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Choice:** portrait lock. The camera preview takes the top half of the screen and the controls sit below it. The analysis resolution goes up from 1280×720 to 1920×1080, so the upright frame is 1080 px wide, and a board filling the width keeps about the digit size it had before.
 - **To measure:** tap-to-result latency at 1080p on the Redmi (OCR has 2.25× the pixels). All synthetic benches still use 1280×720 frames, so their results are unaffected.
 - **Also:** the metrics log now lists the matcher's reject counts for each scan, so live refusals can be diagnosed.
+
+## ADR-017 · A frame with an unread platform cell neither votes nor clears (2026-12-19)
+- **Finding (Redmi, portrait build, board on a laptop screen at night):** clear and reordered boards often ended "Platform unclear". Per-scan reject counts showed only PF_MISSING, for example 8 matched frames of 18 but never 3 in a row. OCR intermittently drops the lone platform digit (likely glare on the screen); each such frame reset the streak. The same board images through the photo bench read correctly every time.
+- **Choice:** PF_MISSING joins NO_TEXT and TARGET_NOT_FOUND as a neutral frame (ADR-008). Votes are still complete pairs from single frames within the 1.6 s window, and any different platform still ends the scan. A board whose platform is never visible still never agrees (new unit test).
+- **Evidence:** held-out v7 (new seed base 29000, emulator, 120 cases): D 57/60 correct, **0 wrong**, 60/60 must-refuse refused; covered_pf 12/12 and missing_pf 6/6 refused. The live effect on the phone is still to be measured.
+- **Also:** the reread vetoed 2 correct answers in v7 (low contrast, small text). Across all 755 replayed cases it has vetoed 3 correct answers and caught 0 wrong ones.
