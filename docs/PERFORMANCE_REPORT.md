@@ -38,3 +38,15 @@ Redmi Note 13 Pro+ 5G, Android 16, USB-powered, battery 85%. The camera faced a 
 | deadline accuracy (tap → refusal) | 4052–4071 ms for a 4000 ms deadline |
 
 The release build has not been measured yet. Installing it over the debug build needs an uninstall, because the two builds are signed with different keys. Tap→result with a real board is still to be measured with the owner.
+
+## Live portrait and sideways, Redmi Note 13 Pro+, 19 Dec 2026 (debug builds, board on a laptop screen, about 50 cm)
+
+| Build | Scenario | Result | Tap to result | Source |
+|---|---|---|---|---|
+| ADR-017/018, portrait | Clear board, 5 scans | 5 / 5 right, 0 wrong | 643–1365 ms | `bench/results/live/portrait-adr018-redmi.log` |
+| same | Reordered rows, 5 scans | 5 / 5 right, 0 wrong | 687–2371 ms | same |
+| same | Platform covered, 5 scans | 5 / 5 refused | about 4.06 s (the deadline) | same |
+| ADR-021 (LED), held sideways | Real LED photo `r7_crop`, 5 scans | 3 right, 2 refused, 0 wrong | 1.6–1.9 s | ADR-021 |
+| merged build (LED + Hindi), held sideways | same photo, train 14208, 11 scans | 2 right (both English), 9 refused, 0 wrong | 1.4 and 2.0 s for the two answers; `decide` step 106–295 ms per scan | `RowSaathiMetrics` log, ADR-020 |
+
+The merged build adds a per-frame decision on a worker thread (the log's `decide` figure). A latency batch on clear synthetic boards has not been re-run on the merged build.

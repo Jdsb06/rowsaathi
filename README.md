@@ -28,14 +28,18 @@ It reads what the board shows now. It doesn't predict platforms, doesn't use any
 | Same 360 cases, naive "nearest number" reader (A) | 175 / 180 | 143 | 42 / 180 |
 | Held-out v6 after the Indian-layout rules (emulator, 120 cases) | 59 / 60 | **0** | 60 / 60 |
 | Live camera, board on a laptop screen, Redmi Note 13 Pro+ (70 scans) | 47 / 55 | **0** | 15 / 15 |
-| Real Indian board photos, Wikimedia Commons (27 cases) | 0 / 26 (refuses) | **0** | 1 / 1 |
+| Same cases re-run on the merged build (LED reader + Hindi), emulator, 120 cases (test9; the same cases as test8) | 58 / 60 | **0** | 60 / 60 |
+| Real Indian LED-board photos, Wikimedia Commons, 4 cropped photos, 26 trains × 3 frame sizes (78 scans), LED reader on. **Also used to tune the rules: not a held-out result** | 39 / 78 | **0** | 543 / 543 scans of numbers not on the board (answered: 0) |
+| Same photos with the LED reader off | 5 / 78 | **0** | (not applicable: 73 scans refused, none wrong) |
+| Phone (Redmi), one real LED photo full-screen on a laptop, train 14208, 25 scans in two sessions on 19 Dec. Same photo as used for tuning; not an accuracy figure | 5 / 25 (sideways 5 / 16, upright 0 / 9) | **0** | the train is on the board; the other 20 scans were refusals |
 
 Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to spoken answer p50 621 ms, p95 1045 ms; cold start median 876 ms; memory while scanning 182–195 MB with no growth. Details: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
 
 **Known limits, stated plainly:**
-- Real LED boards: the app now understands their layouts (merged cells like `22:45A2`, `TRAIN NO.`/`TRAIN NAME`, `PF No.`, A/D flags), but it still refuses on the photos tested, because LED digits get misread and rows are packed too tightly for the isolated reread. It never gave a wrong platform on them. A station field test is planned ([docs/STATION_TEST_PLAN.md](docs/STATION_TEST_PLAN.md)).
-- Portrait mode (Dec 19) uses 1920×1080 analysis; its latency on the phone is still to be measured.
-- Boards are read in English only (the boards print Latin `TRAIN` / `PF`). The app itself speaks and shows English or हिंदी (switch at the top of the screen). Hindi speech needs an offline Hindi voice installed on the phone; without one the app says so on screen and shows text only. Hindi wording is waiting for review: [docs/HINDI_FOR_APPROVAL.md](docs/HINDI_FOR_APPROVAL.md).
+- Real LED boards: after ADR-021 the app answers some of them (39 of 78 scans on four real photos, none wrong) and refuses the rest. Those photos were also used to tune the rules, and the answer rate varies by board: New Delhi gave 3 of 18, Howrah none. No real station board has been tried yet ([docs/STATION_TEST_PLAN.md](docs/STATION_TEST_PLAN.md)).
+- **Hold the phone sideways for a wide LED board.** Upright, the board gets at most 1080 px across the frame; sideways it gets up to 1920. On the phone, upright scans of a real LED photo answered 0 of 9 (all refused); sideways answered 3 of 5. The UI stays portrait, and the app's framing hint says "hold the phone sideways".
+- Portrait mode on the phone, clear boards on a laptop screen (19 Dec, before the LED reader): tap to result 0.64–1.4 s, 10 of 10 right, covered board 5 of 5 refused. The merged build adds a per-frame decision step (about 0.1–0.3 s on the phone); its clear-board latency has not been re-measured.
+- Boards are read in English only (the boards print Latin `TRAIN` / `PF`). The app itself speaks and shows English or हिंदी (switch at the top of the screen). Hindi speech needs an offline Hindi voice installed on the phone; without one the app says so on screen and shows text only (seen on the emulator, which has none). On the Redmi the offline Hindi voice spoke the refusal cues. **A Hindi spoken platform has not yet been confirmed on a phone**, because no Hindi scan reached an answer in the one test session. Hindi wording is waiting for review: [docs/HINDI_FOR_APPROVAL.md](docs/HINDI_FOR_APPROVAL.md).
 
 ## Accessibility
 
@@ -43,7 +47,7 @@ Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to sp
 - Every spoken line also appears as on-screen text, for people who can't hear it.
 - Distinct vibration patterns: found (two long), unclear (three short), not visible (one short).
 - TalkBack announces the result card as soon as it appears; all controls are labelled.
-- Works at 200% system font size; portrait, one-handed; the train number stays visible while typing.
+- At 200% system font size the controls scroll and stay reachable, in English and Hindi (checked on the emulator on 20 Dec; not yet on the phone). Portrait, one-handed; the train number stays visible while typing.
 
 ## Implementation
 
@@ -54,10 +58,12 @@ Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to sp
 | Spatial matcher: header aliases, tilt-corrected rows, A/D flags, platform 1–25 | `core/PairMatcher.kt` | unit + property + real-OCR replay |
 | Three-frame consensus, display-change detection | `core/Consensus.kt` | unit |
 | Isolated strip reread (ID-derived band, deskew, upscale) | `core/StripCheck.kt` | unit |
-| Scan state machine, 4 s deadline | `core/ScanController.kt` | unit |
+| LED boards: find the row from the typed number, reread digits with our own 72k-weight model trained only on generated LED strips (ADR-021) | `core/LedBoard.kt`, `core/LedNet.kt`, `assets/lednet.bin`; training in `ml/` | unit + real-photo replay + emulator bench |
+| Scan state machine, 4 s deadline; frames decided on one worker thread | `core/ScanController.kt`, `ui/MainActivity.kt` | unit |
+| English / हिंदी screens and spoken lines; digits spoken one by one | `i18n/Lines.kt`, `res/values-hi/` | unit (parity, no platform before a verified read) |
 | Offline TTS, haptic patterns, TalkBack, result card | `ui/` | phone |
 
-52 JVM unit tests (`./gradlew testDebugUnitTest`), instrumented benches in `app/src/androidTest` (synthetic replay, envelope sweep, real photos). CI runs unit tests and a debug build on every push. Every design decision and the evidence for it is in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 to ADR-017).
+75 JVM unit tests (`./gradlew testDebugUnitTest`), instrumented benches in `app/src/androidTest` (synthetic replay, envelope sweep, real photos). CI runs unit tests and a debug build on every push. The real-photo LED replay (`bench/led_replay.sh`) needs photos that are not in the repo. Every design decision and the evidence for it is in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 to ADR-021).
 
 ## Build
 

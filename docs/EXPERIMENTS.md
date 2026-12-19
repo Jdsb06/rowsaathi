@@ -182,3 +182,24 @@ Before ADR-017 the same portrait setup read the clear board 2/5 and the reordere
 
 ## Real board photos shown on a laptop, live on the Redmi (2026-12-19 11:45 IST)
 4 Wikimedia Commons boards (r2, r3, r7, r8), 10 trains, 2 scans each at 1× plus 5 at 2×: **0 correct, 0 wrong, 25 refused**. Log: `bench/results/live/real-photos-on-laptop-redmi.log`. Offline board-size sweep on the emulator (650 / 1150 / 2300 px wide): 0 answers, 0 wrong (`bench/results/real/real-w*-emulator.csv`). See ADR-019.
+
+## Test8 and test9: after ADR-021 (LED reader) and the merge with the Hindi switch, emulator
+
+Test8 and test9 use the same 120 generated cases (the bench's `test` set, seed base 5000). Test9 was run on the merged release candidate (commit e808cce). Summaries: `bench/results/test8-emulator.summary.txt`, `bench/results/test9-emulator.summary.txt`.
+
+| Pipeline | Correct (of 60) | Wrong answers | Correct refusals (of 60) |
+|---|---|---|---|
+| A nearest number | 60 | 46 | 14 |
+| B single-frame geometry | 59 | 8 | 52 |
+| C + 3-frame agreement | 59 | **0** | 60 |
+| D (app, with the LED path) | 58 | **0** | 60 |
+
+Test9 repeats test8's cases, so it checks that the merge changed nothing; it is not a new held-out set.
+
+## Real LED photos through the full LED path (`bench/led_replay.sh`)
+
+12 photos, 216 simulated-camera frames recorded on the emulator (3 frame sizes, 6 frames each), replayed on the JVM through `LedBoard` with the final model. **These photos were also used to tune the rules.** Run on the release candidate (e808cce): trains on the board, 78 scans: 39 right, **0 wrong**, 39 refused. Numbers not on the board, 543 scans: **0 answered**. With the LED path off: 5 right, 0 wrong. By photo (right of scans): `r3_crop` 19 of 27, `r7_crop` 17 of 30, `r8_crop` 3 of 18, `r2_crop` 0 of 3. Full detail in ADR-021.
+
+## Phone smoke test, merged build, 19 Dec 2026 (Redmi, debug build, `r7_crop` full-screen on a laptop, held sideways)
+
+11 scans of train 14208: English 6 scans (2 answered, platform 6, correct; 4 refused), Hindi 5 scans (0 answered, 5 refused). 0 wrong, no crash. English speech used the `en-in` voice and Hindi speech the offline `hi-in` voice. The Hindi spoken platform has not been confirmed because no Hindi scan answered. Source: `RowSaathiMetrics` and text-to-speech log lines on the phone; the log does not record the spoken words.
