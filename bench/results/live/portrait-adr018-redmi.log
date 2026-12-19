@@ -1,0 +1,48 @@
+== demo_1_clear
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:39 am. Confirm changes with staff."
+  read tap→result 1031 ms frames 3 matched 3 strip 54 ms answer=12627/6
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:39 am. Confirm changes with staff."
+  read tap→result 1365 ms frames 6 matched 3 strip 45 ms answer=12627/6 rejects=PF_MISSING:3
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:40 am. Confirm changes with staff."
+  read tap→result 973 ms frames 4 matched 3 strip 45 ms answer=12627/6 rejects=PF_MISSING:1
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:40 am. Confirm changes with staff."
+  read tap→result 718 ms frames 3 matched 3 strip 32 ms answer=12627/6
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:40 am. Confirm changes with staff."
+  read tap→result 643 ms frames 3 matched 3 strip 34 ms answer=12627/6
+== demo_4_reordered
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:40 am. Confirm changes with staff."
+  read tap→result 692 ms frames 3 matched 3 strip 34 ms answer=12627/6
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:40 am. Confirm changes with staff."
+  read tap→result 687 ms frames 3 matched 3 strip 45 ms answer=12627/6
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:41 am. Confirm changes with staff."
+  read tap→result 780 ms frames 3 matched 3 strip 60 ms answer=12627/6
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:41 am. Confirm changes with staff."
+  read tap→result 2371 ms frames 11 matched 7 strip 38 ms answer=12627/6 rejects=HEADERS_MISSING:1,TIME_MISSING:1,PF_MISSING:2
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Board shows train 12627, platform 6. Scanned at 11:41 am. Confirm changes with staff."
+  read tap→result 715 ms frames 3 matched 3 strip 58 ms answer=12627/6
+== demo_2_covered_pf_12627
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Platform unclear. Scan again."
+  retry:PLATFORM_UNCLEAR tap→result 4081 ms frames 18 matched 0 strip 58 ms rejects=PF_MISSING:18
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Platform unclear. Scan again."
+  retry:PLATFORM_UNCLEAR tap→result 4066 ms frames 18 matched 0 strip 58 ms rejects=PF_MISSING:18
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Platform unclear. Scan again."
+  retry:PLATFORM_UNCLEAR tap→result 4056 ms frames 18 matched 0 strip 58 ms rejects=PF_MISSING:18
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Platform unclear. Scan again."
+  retry:PLATFORM_UNCLEAR tap→result 4044 ms frames 16 matched 0 strip 58 ms rejects=PF_MISSING:16
+  status@1.5s: resource-id="org.rowsaathi:id/statusText"
+text="Platform unclear. Scan again."
+  retry:PLATFORM_UNCLEAR tap→result 4075 ms frames 17 matched 0 strip 58 ms rejects=PF_MISSING:17

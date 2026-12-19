@@ -168,3 +168,14 @@ Not a single wrong platform on real boards, before or after. But the full pipeli
 | D (app) | 57 | **0** | 60 |
 
 C vs D: the reread vetoed two correct answers (low_contrast-1, small_text-0). Summary: `bench/results/test7-emulator.summary.txt`.
+
+## Live check after ADR-017/018, Redmi Note 13 Pro+, portrait debug build (2026-12-19 11:39 IST)
+Board on a laptop screen, phone about 50 cm away, 5 scans per board. Log: `bench/results/live/portrait-adr018-redmi.log`.
+
+| Board | Read correctly | Wrong | Refused | Tap to result |
+|---|---|---|---|---|
+| Clear | 5/5 | 0 | 0 | 643–1365 ms |
+| Reordered rows | 5/5 | 0 | 0 | 687–2371 ms |
+| Platform covered | 0 | 0 | 5/5 | ~4.06 s (deadline) |
+
+Before ADR-017 the same portrait setup read the clear board 2/5 and the reordered board ended "Platform unclear". Frames with an unread platform cell still occur (PF_MISSING 1–3 per scan) but no longer reset agreement. On the covered board the new spoken cue "Platform number not readable. Zoom in, or tilt slightly to avoid glare." appeared on screen and the offline TTS engine played audio during the scan.
