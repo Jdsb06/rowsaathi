@@ -22,6 +22,11 @@ import org.rowsaathi.core.ScanController
 import org.rowsaathi.core.ScanController.RetryReason
 import org.rowsaathi.core.ScanController.State
 import org.rowsaathi.databinding.ActivityMainBinding
+import org.rowsaathi.i18n.AppLanguage
+import org.rowsaathi.i18n.Lang
+import org.rowsaathi.i18n.Lines
+import org.rowsaathi.i18n.ResSource
+import org.rowsaathi.i18n.VoiceState
 import org.rowsaathi.ocr.MlKitReader
 import java.text.DateFormat
 import java.util.Date
@@ -31,6 +36,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var reader: MlKitReader
     private lateinit var camera: CameraSession
     private lateinit var out: AccessibleOutput
+    private lateinit var lang: Lang
+    private lateinit var lines: Lines
     private val scan by lazy { ScanController(led = org.rowsaathi.core.LedBoard(org.rowsaathi.core.LedNet(assets.open("lednet.bin")))) }
     /** One worker, so frames are decided in order and off the UI thread. */
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -77,8 +84,12 @@ class MainActivity : AppCompatActivity() {
             b.cameraPane.isVisible = !typing
             insets
         }
+        lang = AppLanguage.current(this)
+        lines = Lines(lang, ResSource(this))
+        setUpLanguageSwitch()
+        adaptToFontScale()
         reader = MlKitReader()
-        out = AccessibleOutput(this)
+        out = AccessibleOutput(this, lang) { showVoiceNotice(it) }
         camera = CameraSession(this, reader)
         camera.listener = CameraSession.FrameListener { frame, bmp ->
             val g = gen; val target = scan.target
@@ -92,8 +103,9 @@ class MainActivity : AppCompatActivity() {
 
         b.trainInput.doAfterTextChanged { e ->
             val digits = e?.toString().orEmpty()
-            b.digitReadback.text = if (digits.isEmpty()) "" else AccessibleOutput.spellDigits(digits)
-            b.digitReadback.contentDescription = "Train " + AccessibleOutput.spellDigits(digits)
+            val rb = lines.readback(digits)
+            b.digitReadback.text = if (digits.isEmpty()) "" else rb.shown
+            b.digitReadback.contentDescription = if (digits.isEmpty()) null else rb.spoken
             // Editing the target invalidates any scan or result immediately.
             if (scan.state !is State.Idle) { stopScan(); clearResult(); b.statusText.text = "" }
         }
@@ -176,7 +188,10 @@ class MainActivity : AppCompatActivity() {
         val st = scan.onFrame(g, frame, r)
         // LED boards: the row is already verified; cut its picture for the answer card.
         (st as? State.Read)?.candidate?.ledBand?.let { band -> bmp?.let { stripBitmap = org.rowsaathi.ocr.StripImage.cut(it, band) } }
-        if (st is State.Scanning) cues.offer(st.lastReject, SystemClock.elapsedRealtimeNanos())?.let { out.say(b.statusText, it) }
+        // CueGate (core/) decides *when* to speak; the words come from the language layer.
+        if (st is State.Scanning) cues.offer(st.lastReject, SystemClock.elapsedRealtimeNanos())?.let {
+            lines.cue(st.lastReject)?.let { cue -> out.say(b.statusText, cue) }
+        }
         val target = scan.target
         val cand = (st as? State.CheckingStrip)?.candidate
         b.overlay.show(frame.width, frame.height, frame.tokens.map {
@@ -206,26 +221,42 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun spoken(r: State.Read) =
-        "Board shows train ${AccessibleOutput.spellDigits(r.candidate.train)}, platform ${r.candidate.pf}."
+    private fun spoken(r: State.Read) = lines.read(r.candidate.train, r.candidate.pf, "").spoken
+
+    private fun setUpLanguageSwitch() {
+        b.languageGroup.check(if (lang == Lang.HI) R.id.langHindi else R.id.langEnglish)
+        b.languageGroup.addOnButtonCheckedListener { _, id, checked ->
+            val picked = if (id == R.id.langHindi) Lang.HI else Lang.EN
+            if (checked && picked != lang) AppLanguage.set(picked)
+        }
+    }
+
+    /** Large system fonts: give the controls more of the screen and let them scroll; nothing is clipped. */
+    private fun adaptToFontScale() {
+        if (resources.configuration.fontScale < 1.3f) return
+        (b.cameraPane.layoutParams as android.widget.LinearLayout.LayoutParams).weight = 0.34f
+        (b.controlScroll.layoutParams as android.widget.LinearLayout.LayoutParams).weight = 0.66f
+    }
+
+    private fun showVoiceNotice(state: VoiceState) {
+        val key = Lines.voiceNoticeKey(state, lang)
+        b.voiceNotice.isVisible = key != null
+        b.voiceNotice.text = key?.let { ResSource(this).get(it) }.orEmpty()
+    }
 
     private fun render(st: State) {
         when (st) {
             State.Idle -> b.scanButton.setText(R.string.scan)
             is State.Scanning -> {
                 b.scanButton.setText(R.string.stop)
-                val cue = ScanController.cueFor(st.lastReject)
-                    ?.takeUnless { st.lastReject == org.rowsaathi.core.Reject.TARGET_NOT_FOUND }
-                b.statusText.text = cue ?: if (st.lastReject == org.rowsaathi.core.Reject.TARGET_NOT_FOUND)
-                    getString(R.string.looking_for, AccessibleOutput.spellDigits(scan.target))
-                else getString(R.string.reading_frames, st.votes)
+                b.statusText.text = lines.scanning(st, scan.target).shown
             }
-            is State.CheckingStrip -> b.statusText.text = getString(R.string.checking_row)
+            is State.CheckingStrip -> b.statusText.text = lines.checking().shown
             is State.Read -> {
                 stopAnalysisOnly()
                 b.scanButton.setText(R.string.scan_again)
                 val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
-                b.statusText.text = getString(R.string.result, st.candidate.train, st.candidate.pf, time)
+                b.statusText.text = lines.read(st.candidate.train, st.candidate.pf, time).shown
                 b.stripImage.setImageBitmap(stripBitmap); b.stripImage.isVisible = stripBitmap != null
                 b.stripImage.contentDescription = getString(R.string.strip_desc, st.candidate.train, st.candidate.pf)
                 b.repeatButton.isVisible = true
@@ -241,18 +272,13 @@ class MainActivity : AppCompatActivity() {
             is State.Retry -> {
                 stopAnalysisOnly()
                 b.scanButton.setText(R.string.scan_again)
-                b.statusText.text = when (st.why) {
-                    RetryReason.TARGET_NOT_FOUND -> getString(R.string.retry_not_visible, AccessibleOutput.spellDigits(scan.target))
-                    RetryReason.TARGET_DUPLICATED -> getString(R.string.retry_duplicate)
-                    RetryReason.DISPLAY_CHANGED -> getString(R.string.retry_changed)
-                    RetryReason.FRAMING -> getString(R.string.retry_framing)
-                    else -> getString(R.string.retry_unclear)
-                }
-                showCard(b.statusText.text.toString(), getString(R.string.card_refuse_big),
-                    getString(R.string.card_refuse_sub), false, b.statusText.text.toString())
+                val say = lines.retry(st.why, scan.target)
+                b.statusText.text = say.shown
+                showCard(say.shown, getString(R.string.card_refuse_big),
+                    getString(R.string.card_refuse_sub), false, say.spoken)
                 out.feel(b.statusText, if (st.why == RetryReason.TARGET_NOT_FOUND || st.why == RetryReason.FRAMING)
                     AccessibleOutput.Feel.NOT_VISIBLE else AccessibleOutput.Feel.UNCLEAR)
-                out.say(b.statusText, b.statusText.text.toString())
+                out.say(b.statusText, say.spoken)
                 metric("retry:${st.why}")
             }
         }

@@ -33,4 +33,39 @@ Scanned at %3$s. Confirm changes with staff.</string>
     <string name="card_sub">Scanned at %1$s. Confirm changes with staff. Tap to scan again.</string>
     <string name="card_refuse_big">Scan again</string>
     <string name="card_refuse_sub">No platform was announced. Tap to go back to the camera.</string>
+    <!-- Language switch. Both labels are shown in their own language in every locale. -->
+    <string name="language_group" translatable="false">Language / भाषा</string>
+    <string name="lang_english" translatable="false">English</string>
+    <string name="lang_hindi" translatable="false">हिंदी</string>
+
+    <!-- Spoken only -->
+    <string name="spoken_result">Board shows train %1$s, platform %2$s.</string>
+    <string name="train_readback">Train %1$s</string>
+
+    <!-- Spoken digits: always read one by one -->
+    <string name="digit_0">zero</string>
+    <string name="digit_1">one</string>
+    <string name="digit_2">two</string>
+    <string name="digit_3">three</string>
+    <string name="digit_4">four</string>
+    <string name="digit_5">five</string>
+    <string name="digit_6">six</string>
+    <string name="digit_7">seven</string>
+    <string name="digit_8">eight</string>
+    <string name="digit_9">nine</string>
+
+    <!-- Live aiming cues. Spoken once, never contain a number -->
+    <string name="cue_no_text">Board not in view. Aim at the display.</string>
+    <string name="cue_headings">Include the TRAIN and PF headings. For a wide board, hold the phone sideways.</string>
+    <string name="cue_level">Hold the phone level with the board.</string>
+    <string name="cue_fit">Fit the whole board on screen.</string>
+    <string name="cue_zoom_columns">Zoom in while keeping both columns.</string>
+    <string name="cue_train_not_found">Train not found yet. Move the phone slowly over the TRAIN column.</string>
+    <string name="cue_pf_unreadable">Platform number not readable. Zoom in, or tilt slightly to avoid glare.</string>
+    <string name="cue_rows_hard">Rows are hard to separate. Zoom in on your row.</string>
+
+    <!-- On-screen voice notices -->
+    <string name="voice_missing_en">No offline English voice is installed on this phone. Results are shown as text only.</string>
+    <string name="voice_missing_hi">No offline Hindi voice is installed on this phone, so results are shown as text only. To hear them, install a Hindi voice in Settings, Text-to-speech.</string>
+    <string name="voice_no_engine">This phone has no speech engine. Results are shown as text only.</string>
 </resources>

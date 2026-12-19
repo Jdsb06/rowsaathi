@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RowSaathi</string>
+    <string name="train_label">ट्रेन नंबर</string>
+    <string name="train_hint">5 अंक</string>
+    <string name="scan">बोर्ड स्कैन करें</string>
+    <string name="stop">रुकें</string>
+    <string name="safety_note">स्थिर खड़े रहें, प्लेटफ़ॉर्म के किनारे से दूर। यह सिर्फ़ वही पढ़ता है जो बोर्ड अभी दिखा रहा है। बदलाव की पुष्टि स्टाफ़ से करें।</string>
+    <string name="camera_needed">बोर्ड पढ़ने के लिए कैमरे की अनुमति चाहिए। कुछ भी इस फ़ोन से बाहर नहीं जाता।</string>
+    <string name="grant">कैमरे की अनुमति दें</string>
+    <string name="preview_desc">डिस्प्ले बोर्ड का कैमरा दृश्य</string>
+    <string name="scan_again">दोबारा स्कैन करें</string>
+    <string name="need_five_digits">ट्रेन नंबर के पाँचों अंक डालें।</string>
+    <string name="camera_unavailable">कैमरा उपलब्ध नहीं है (%1$s)।</string>
+    <string name="stopped">स्कैन रोक दिया गया।</string>
+    <string name="expired">नतीजे का समय बीत गया। दोबारा स्कैन करें।</string>
+    <string name="reading_frames">फ़ोन स्थिर रखें। पढ़ रहा है… 3 में से %1$d जाँच पूरी</string>
+    <string name="checking_row">पंक्ति को अलग से जाँच रहा है…</string>
+    <string name="result">बोर्ड पर ट्रेन %1$s, प्लेटफ़ॉर्म %2$s दिख रहा है।\nस्कैन का समय: %3$s। बदलाव की पुष्टि स्टाफ़ से करें।</string>
+    <string name="strip_desc">बोर्ड की बड़ी की हुई पंक्ति: ट्रेन %1$s, प्लेटफ़ॉर्म %2$s</string>
+    <string name="repeat">फिर से सुनें</string>
+    <string name="retry_unclear">प्लेटफ़ॉर्म साफ़ नहीं है। दोबारा स्कैन करें।</string>
+    <string name="retry_not_visible">इस स्कैन में ट्रेन %1$s दिखी नहीं।</string>
+    <string name="retry_duplicate">यह ट्रेन बोर्ड पर एक से ज़्यादा बार है। स्टाफ़ से पूछें।</string>
+    <string name="retry_changed">डिस्प्ले बदल गया। दोबारा स्कैन करें।</string>
+    <string name="retry_framing">बोर्ड का ढाँचा पढ़ा नहीं जा सका। TRAIN और PF वाले शीर्षक फ़्रेम में रखें और फ़ोन स्थिर रखें। चौड़े बोर्ड के लिए फ़ोन आड़ा पकड़ें।</string>
+    <string name="looking_for">ट्रेन %1$s ढूँढ रहा है…</string>
+    <string name="zoom_in">ज़ूम 2×</string>
+    <string name="zoom_out">ज़ूम 1×</string>
+    <string name="zoom_now">ज़ूम %1$s×</string>
+    <string name="card_platform_label">ट्रेन %1$s · प्लेटफ़ॉर्म</string>
+    <string name="card_sub">%1$s पर स्कैन किया गया। बदलाव की पुष्टि स्टाफ़ से करें। दोबारा स्कैन के लिए छुएँ।</string>
+    <string name="card_refuse_big">दोबारा स्कैन करें</string>
+    <string name="card_refuse_sub">ऐप ने कोई प्लेटफ़ॉर्म नहीं बताया। कैमरे पर लौटने के लिए छुएँ।</string>
+
+    <!-- Spoken only -->
+    <string name="spoken_result">बोर्ड पर ट्रेन %1$s, प्लेटफ़ॉर्म %2$s दिख रहा है।</string>
+    <string name="train_readback">ट्रेन %1$s</string>
+
+    <!-- Spoken digits: always read one by one -->
+    <string name="digit_0">शून्य</string>
+    <string name="digit_1">एक</string>
+    <string name="digit_2">दो</string>
+    <string name="digit_3">तीन</string>
+    <string name="digit_4">चार</string>
+    <string name="digit_5">पाँच</string>
+    <string name="digit_6">छह</string>
+    <string name="digit_7">सात</string>
+    <string name="digit_8">आठ</string>
+    <string name="digit_9">नौ</string>
+
+    <!-- Live aiming cues. Spoken once, never contain a number -->
+    <string name="cue_no_text">बोर्ड दिख नहीं रहा। फ़ोन को डिस्प्ले की ओर करें।</string>
+    <string name="cue_headings">TRAIN और PF वाले शीर्षक शामिल करें। चौड़े बोर्ड के लिए फ़ोन आड़ा पकड़ें।</string>
+    <string name="cue_level">फ़ोन को बोर्ड के सामने सीधा रखें।</string>
+    <string name="cue_fit">पूरा बोर्ड स्क्रीन में लाएँ।</string>
+    <string name="cue_zoom_columns">ज़ूम करें, पर दोनों कॉलम दिखते रहें।</string>
+    <string name="cue_train_not_found">ट्रेन अभी नहीं मिली। फ़ोन को धीरे-धीरे TRAIN कॉलम के ऊपर घुमाएँ।</string>
+    <string name="cue_pf_unreadable">प्लेटफ़ॉर्म नंबर पढ़ने में नहीं आ रहा। ज़ूम करें, या चमक से बचने के लिए फ़ोन थोड़ा झुकाएँ।</string>
+    <string name="cue_rows_hard">पंक्तियाँ अलग नहीं हो पा रहीं। अपनी पंक्ति पर ज़ूम करें।</string>
+
+    <!-- On-screen voice notices -->
+    <string name="voice_missing_en">इस फ़ोन में ऑफ़लाइन अंग्रेज़ी आवाज़ इंस्टॉल नहीं है। नतीजे सिर्फ़ लिखकर दिखाए जाएँगे।</string>
+    <string name="voice_missing_hi">इस फ़ोन में ऑफ़लाइन हिंदी आवाज़ इंस्टॉल नहीं है, इसलिए नतीजे सिर्फ़ लिखकर दिखाए जाएँगे। सुनने के लिए सेटिंग, टेक्स्ट-टू-स्पीच में हिंदी आवाज़ इंस्टॉल करें।</string>
+    <string name="voice_no_engine">इस फ़ोन में बोलने वाला इंजन नहीं है। नतीजे सिर्फ़ लिखकर दिखाए जाएँगे।</string>
+</resources>

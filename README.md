@@ -35,7 +35,7 @@ Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to sp
 **Known limits, stated plainly:**
 - Real LED boards: the app now understands their layouts (merged cells like `22:45A2`, `TRAIN NO.`/`TRAIN NAME`, `PF No.`, A/D flags), but it still refuses on the photos tested, because LED digits get misread and rows are packed too tightly for the isolated reread. It never gave a wrong platform on them. A station field test is planned ([docs/STATION_TEST_PLAN.md](docs/STATION_TEST_PLAN.md)).
 - Portrait mode (Dec 19) uses 1920×1080 analysis; its latency on the phone is still to be measured.
-- English boards only; Hindi voice and labels are not built yet.
+- Boards are read in English only (the boards print Latin `TRAIN` / `PF`). The app itself speaks and shows English or हिंदी (switch at the top of the screen). Hindi speech needs an offline Hindi voice installed on the phone; without one the app says so on screen and shows text only. Hindi wording is waiting for review: [docs/HINDI_FOR_APPROVAL.md](docs/HINDI_FOR_APPROVAL.md).
 
 ## Accessibility
 

@@ -6,31 +6,51 @@ import android.speech.tts.TextToSpeech
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.accessibility.AccessibilityManager
+import org.rowsaathi.i18n.Lang
+import org.rowsaathi.i18n.VoiceState
 import java.util.Locale
 
 /**
  * Speech + haptics. Uses only an installed TTS voice that does not require the network; if TalkBack is
  * running, announces through it instead of speaking twice. Haptics respect the system setting.
  */
-class AccessibleOutput(private val context: Context) : TextToSpeech.OnInitListener {
+class AccessibleOutput(
+    private val context: Context,
+    private val lang: Lang = Lang.EN,
+    /** Called on the main thread once the engine has said whether a usable offline voice exists. */
+    private val onVoiceState: (VoiceState) -> Unit = {},
+) : TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = TextToSpeech(context, this)
     var speechReady = false
         private set
-    var speechStatus = "Voice starting…"
+    var voiceState = VoiceState.STARTING
         private set
 
     override fun onInit(status: Int) {
         val t = tts ?: return
-        if (status != TextToSpeech.SUCCESS) { speechStatus = "No speech engine; results are shown as text."; return }
-        val r = t.setLanguage(Locale("en", "IN")).let { if (it < 0) t.setLanguage(Locale.US) else it }
-        if (r < 0) { speechStatus = "No English voice installed; results are shown as text."; return }
-        val local = t.voices?.filter { !it.isNetworkConnectionRequired && it.locale.language == "en" }.orEmpty()
-        val chosen = local.firstOrNull { it.locale.country == "IN" } ?: local.firstOrNull()
-        if (chosen == null) { speechStatus = "No offline voice; results are shown as text."; return }
+        voiceState = pickVoice(t, status)
+        speechReady = voiceState == VoiceState.READY
+        onVoiceState(voiceState)
+    }
+
+    /**
+     * Picks an installed voice for [lang] that needs no network. There is no fallback to another
+     * language: reading Hindi text with an English voice (or the reverse) is worse than silence.
+     */
+    private fun pickVoice(t: TextToSpeech, status: Int): VoiceState {
+        if (status != TextToSpeech.SUCCESS) return VoiceState.NO_ENGINE
+        val locale = if (lang == Lang.HI) Locale("hi", "IN") else Locale("en", "IN")
+        var r = t.setLanguage(locale)
+        if (r < 0 && lang == Lang.EN) r = t.setLanguage(Locale.US)
+        if (r < 0) return VoiceState.NO_VOICE
+        val local = t.voices.orEmpty().filter {
+            !it.isNetworkConnectionRequired && it.locale.language == lang.tag &&
+                !it.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }
+        val chosen = local.firstOrNull { it.locale.country == "IN" } ?: local.firstOrNull() ?: return VoiceState.NO_VOICE
         t.voice = chosen
         t.setSpeechRate(0.9f)
-        speechReady = true
-        speechStatus = "Offline voice ready"
+        return VoiceState.READY
     }
 
     private fun talkBackOn(): Boolean =
@@ -69,7 +89,4 @@ class AccessibleOutput(private val context: Context) : TextToSpeech.OnInitListen
 
     fun shutdown() { tts?.stop(); tts?.shutdown(); tts = null }
 
-    companion object {
-        fun spellDigits(s: String) = s.toCharArray().joinToString(" ")
-    }
 }

@@ -142,6 +142,7 @@
     </FrameLayout>
 
     <ScrollView
+        android:id="@+id/controlScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="0.48"
@@ -161,6 +162,50 @@
                 android:textSize="26sp"
                 android:textStyle="bold"
                 android:accessibilityHeading="true" />
+
+            <!-- Language switch. Each label is written in its own language and read by TalkBack in it. -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/languageGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/language_group"
+                app:selectionRequired="true"
+                app:singleSelection="true"
+                xmlns:app="http://schemas.android.com/apk/res-auto">
+
+                <Button
+                    android:id="@+id/langEnglish"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="56dp"
+                    android:text="@string/lang_english"
+                    android:textLocale="en"
+                    android:textSize="20sp" />
+
+                <Button
+                    android:id="@+id/langHindi"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="56dp"
+                    android:text="@string/lang_hindi"
+                    android:textLocale="hi"
+                    android:textSize="20sp" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/voiceNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/amber"
+                android:textSize="18sp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/trainLabel"
