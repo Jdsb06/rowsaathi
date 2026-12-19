@@ -122,6 +122,13 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Evidence so far:**
   - Unit tests: 9 new LED tests (slashed-zero board without headings, every tilt never answers from another row, look-alike number not on the board, missing platform, readers disagree, unlit line, platforms 10 vs 18, same train twice), 66 in total, all passing with the final model.
   - `RealOcrReplay` (text-only path, 221 pairs from 27 recorded frames, with the corrected New Delhi labels): 36 correct, **0 wrong**, 185 refused, unchanged.
-  - **Pending:** the full LED path on recorded real frames with the final model (`bench/led_replay.sh replay`), and the emulator/phone benchmark. The recorded frames and photos are not in the repository.
+  - Full LED path on real photos (`bench/led_replay.sh`, final model, seed 1): 12 photos, 216 simulated-camera frames recorded on the emulator (3 frame sizes, 6 frames each), then replayed on the JVM. **These photos were also used to tune the rules, so this is not a held-out result.**
+    - Trains on the board (26 trains from the four cropped photos, at 3 sizes = 78 scans): **39 right, 0 wrong, 39 refused**. With the LED path off: 5 right, 0 wrong, 73 refused.
+    - By photo, LED path on (off): `r3_crop` 19/27 (5), `r7_crop` 17/30 (0), `r8_crop` 3/18 (0), `r2_crop` 0/3 (0).
+    - Numbers with no platform to give (not on the board, or shown without one): 543 scans, **0 answered**, with the LED path on or off.
+    - The uncropped photos were tried only with numbers that are not on the board. Matching averaged 2 ms per frame on a laptop JVM, without OCR; this is not a phone figure.
+  - Emulator benchmark test8 (120 generated cases, `bench/results/test8-emulator.csv`): **58/60 correct, 0 wrong, 60/60 must-refuse cases refused** (test7: 57/60, 0 wrong, 60/60).
+  - Found by test8: one regex in `LedBoard` (`[:]`) compiled on the JVM but threw `PatternSyntaxException` on Android, so the class could not load on any device. JVM tests could not show it. Fixed in 68b2811 by writing `:?`.
+  - Phone (Redmi, debug build, `r7_crop` on a laptop screen): no crash; 8 scans, **0 answers, 0 wrong, 8 refused** (TARGET_NOT_FOUND). The logged frames were upright, not sideways. **Pending:** the sideways check, and any correct live answer from an LED board.
 - **Answer key fix:** five of six New Delhi (`r8`) labels in `truth.csv` had the platform of a neighbouring row. Corrected: 12218→3, 12566→14, 12392→8, 12459→1, 12449→3. Those cases were refused before and after, so no earlier published number changes.
-- **Not claimed:** the real-photo numbers from development were measured on the same photos used to tune the rules, so they are not a held-out result. The New Delhi and Howrah photos still give no answer.
+- **Not claimed:** the real-photo numbers from development were measured on the same photos used to tune the rules, so they are not a held-out result. New Delhi (`r8`) answers only 3 of 18 scans and Howrah (`r2`) none.
