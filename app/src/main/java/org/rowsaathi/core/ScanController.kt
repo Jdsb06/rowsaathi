@@ -107,14 +107,7 @@ class ScanController(
     }
 
     companion object {
-        /** One short, actionable framing cue for a rejection seen while scanning (no directions to walk). */
-        fun cueFor(r: Reject?): String? = when (r) {
-            Reject.NO_TEXT -> "Board not in view. Aim at the display."
-            Reject.HEADERS_MISSING, Reject.HEADERS_MISALIGNED, Reject.HEADERS_DUPLICATED -> "Include the TRAIN and PF headings."
-            Reject.SKEWED -> "Hold the phone level with the board."
-            Reject.CLIPPED -> "Fit the whole board on screen."
-            Reject.ROWS_TOO_CLOSE, Reject.TOO_FEW_ROWS -> "Zoom in while keeping both columns."
-            else -> null
-        }
+        /** Kept for callers that show the cue as on-screen text for the latest frame. */
+        fun cueFor(r: Reject?): String? = CueGate.cueFor(r)
     }
 }

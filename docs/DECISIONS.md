@@ -99,3 +99,8 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Choice:** PF_MISSING joins NO_TEXT and TARGET_NOT_FOUND as a neutral frame (ADR-008). Votes are still complete pairs from single frames within the 1.6 s window, and any different platform still ends the scan. A board whose platform is never visible still never agrees (new unit test).
 - **Evidence:** held-out v7 (new seed base 29000, emulator, 120 cases): D 57/60 correct, **0 wrong**, 60/60 must-refuse refused; covered_pf 12/12 and missing_pf 6/6 refused. The live effect on the phone is still to be measured.
 - **Also:** the reread vetoed 2 correct answers in v7 (low contrast, small text). Across all 755 replayed cases it has vetoed 3 correct answers and caught 0 wrong ones.
+
+## ADR-018 · Live aiming cues only after a repeated rejection (2026-12-19)
+- **Before:** a spoken framing cue fired on the first rejected frame for a few framing reasons, so one noisy OCR frame could trigger speech, and there was no cue when the train or the platform digit kept failing.
+- **Choice:** `CueGate` speaks a cue only when the same rejection repeats on 3 consecutive frames (about 0.6 s), never repeats the same cue in a scan, and keeps cues 1.5 s apart. New cues: train not found ("move the phone slowly over the TRAIN column"), platform digit unreadable ("zoom in, or tilt slightly to avoid glare"), rows hard to separate ("zoom in on your row"). Cues never contain a digit or tell the user to walk (unit test).
+- **Evidence:** 4 new unit tests (56 total pass). Live effect on the phone is still to be checked.

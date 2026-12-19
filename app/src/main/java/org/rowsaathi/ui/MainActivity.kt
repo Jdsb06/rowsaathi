@@ -38,8 +38,7 @@ class MainActivity : AppCompatActivity() {
     private var tapNanos = 0L
     private var lastBitmap: Bitmap? = null
     private var stripBitmap: Bitmap? = null
-    private var lastCueAt = 0L
-    private var lastCue: String? = null
+    private val cues = org.rowsaathi.core.CueGate(repeats = 3)
     private val ocrTimes = ArrayList<Long>()
     private var lastStripMs = 0L
     private var zoomed = false
@@ -121,7 +120,7 @@ class MainActivity : AppCompatActivity() {
         out.stop()
         tapNanos = SystemClock.elapsedRealtimeNanos()
         gen = scan.start(target, tapNanos)
-        lastCue = null
+        cues.reset()
         camera.wantBitmap = true
         camera.analysing = true
         main.removeCallbacks(ticker); main.post(ticker)
@@ -164,6 +163,7 @@ class MainActivity : AppCompatActivity() {
         ocrTimes += frame.ocrMillis
         lastBitmap?.recycle(); lastBitmap = bmp
         val st = scan.onFrame(gen, frame)
+        if (st is State.Scanning) cues.offer(st.lastReject, SystemClock.elapsedRealtimeNanos())?.let { out.say(b.statusText, it) }
         val target = scan.target
         val cand = (st as? State.CheckingStrip)?.candidate
         b.overlay.show(frame.width, frame.height, frame.tokens.map {
@@ -202,11 +202,10 @@ class MainActivity : AppCompatActivity() {
             is State.Scanning -> {
                 b.scanButton.setText(R.string.stop)
                 val cue = ScanController.cueFor(st.lastReject)
+                    ?.takeUnless { st.lastReject == org.rowsaathi.core.Reject.TARGET_NOT_FOUND }
                 b.statusText.text = cue ?: if (st.lastReject == org.rowsaathi.core.Reject.TARGET_NOT_FOUND)
                     getString(R.string.looking_for, AccessibleOutput.spellDigits(scan.target))
                 else getString(R.string.reading_frames, st.votes)
-                val now = SystemClock.elapsedRealtime()
-                if (cue != null && cue != lastCue && now - lastCueAt > 1500) { out.say(b.statusText, cue); lastCue = cue; lastCueAt = now }
             }
             is State.CheckingStrip -> b.statusText.text = getString(R.string.checking_row)
             is State.Read -> {
