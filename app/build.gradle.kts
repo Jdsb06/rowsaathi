@@ -48,6 +48,10 @@ android {
     buildFeatures {
         viewBinding = true
     }
+    testOptions {
+        // The language tests read the shipped strings files directly, so a change there must re-run them.
+        unitTests.all { it.inputs.dir("src/main/res").withPropertyName("resForI18nTests").withPathSensitivity(PathSensitivity.RELATIVE) }
+    }
     // Synthetic board fixtures are test-only: they live in androidTest assets and never ship in the APK.
     sourceSets["androidTest"].assets.directories.add("../fixtures/boards")
 }
