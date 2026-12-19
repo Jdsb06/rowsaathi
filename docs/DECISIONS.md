@@ -28,8 +28,7 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
 - **Why:** bounded CPU and memory, and the three frames used for consensus are genuinely separate in time.
 
 ## ADR-006 · Project location and repository (2026-12-16)
-- The brief named `…/Hackathons/iqoo/`; that folder does not exist. Research files live in `…/Hackathons/iqoo_hackathon/` (proposal PDF, decision record, prompts, final review). The repo is a dedicated subfolder `iqoo_hackathon/RowSaathi`; the research folder itself is **not** versioned and none of the private prompts/reviews are committed.
-- GitHub: private `Jdsb06/rowsaathi`. Licence: all rights reserved until the team decides (see LICENSE).
+- The app lives in its own repository, `Jdsb06/rowsaathi`. Planning notes are kept outside it. Licence: all rights reserved until the team decides (see LICENSE).
 
 ## ADR-007 · Strip reread is deskewed, upscaled and padded (2026-12-17)
 - **Finding (dev run r1, emulator):** an axis-aligned strip at native resolution caused false refusals: tilted boards made the platform end leave the band (`strip_unsafe`), and isolated single digits in small strips were missed by OCR; strips under 32 px high crashed ML Kit (minimum input size).

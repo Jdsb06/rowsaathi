@@ -20,7 +20,9 @@ On an Indian departure board, the train number is at the left edge and the platf
 
 It reads what the board shows now. It doesn't predict platforms, doesn't use any railway feed, and doesn't replace staff.
 
-## Results (all measured, all reproducible from this repo)
+## Results (all measured)
+
+Raw result files are in `bench/results/`. The synthetic tests can be re-run from this repo. The real-photo replay needs the Wikimedia Commons photos, which are credited but not stored here, and the phone scans of the LED photo are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-020, ADR-021).
 
 | Test | Correct | Wrong platforms | Must-refuse cases refused |
 |---|---|---|---|
@@ -37,8 +39,8 @@ Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to sp
 
 **Known limits, stated plainly:**
 - Real LED boards: after ADR-021 the app answers some of them (39 of 78 scans on four real photos, none wrong) and refuses the rest. Those photos were also used to tune the rules, and the answer rate varies by board: New Delhi gave 3 of 18, Howrah none. No real station board has been tried yet ([docs/STATION_TEST_PLAN.md](docs/STATION_TEST_PLAN.md)).
-- **Hold the phone sideways for a wide LED board.** Upright, the board gets at most 1080 px across the frame; sideways it gets up to 1920. On the phone, upright scans of a real LED photo answered 0 of 9 (all refused); sideways answered 3 of 5. The UI stays portrait, and the app's framing hint says "hold the phone sideways".
-- Portrait mode on the phone, clear boards on a laptop screen (19 Dec, before the LED reader): tap to result 0.64–1.4 s, 10 of 10 right, covered board 5 of 5 refused. The merged build adds a per-frame decision step (about 0.1–0.3 s on the phone); its clear-board latency has not been re-measured.
+- **Hold the phone sideways for a wide LED board.** Upright, the board gets at most 1080 px across the frame; sideways it gets up to 1920. On the phone, upright scans of a real LED photo answered 0 of 9 (all refused); sideways answered 5 of 16 and refused the rest. The UI stays portrait, and the app's framing hint says "hold the phone sideways".
+- Portrait mode on the phone, clear boards on a laptop screen (19 Dec, before the LED reader): tap to result 0.64–2.4 s (9 of 10 under 1.4 s), 10 of 10 right, covered board 5 of 5 refused. The merged build adds a per-frame decision step (about 0.1–0.3 s on the phone); its clear-board latency has not been re-measured.
 - Boards are read in English only (the boards print Latin `TRAIN` / `PF`). The app itself speaks and shows English or हिंदी (switch at the top of the screen). Hindi speech needs an offline Hindi voice installed on the phone; without one the app says so on screen and shows text only (seen on the emulator, which has none). On the Redmi the offline Hindi voice spoke the refusal cues. **A Hindi spoken platform has not yet been confirmed on a phone**, because no Hindi scan reached an answer in the one test session. Hindi wording is waiting for review: [docs/HINDI_FOR_APPROVAL.md](docs/HINDI_FOR_APPROVAL.md).
 
 ## Accessibility
@@ -63,7 +65,7 @@ Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to sp
 | English / हिंदी screens and spoken lines; digits spoken one by one | `i18n/Lines.kt`, `res/values-hi/` | unit (parity, no platform before a verified read) |
 | Offline TTS, haptic patterns, TalkBack, result card | `ui/` | phone |
 
-75 JVM unit tests (`./gradlew testDebugUnitTest`), instrumented benches in `app/src/androidTest` (synthetic replay, envelope sweep, real photos). CI runs unit tests and a debug build on every push. The real-photo LED replay (`bench/led_replay.sh`) needs photos that are not in the repo. Every design decision and the evidence for it is in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 to ADR-021).
+75 JVM unit tests (`./gradlew testDebugUnitTest`; one of them, the real-photo LED replay, is skipped unless you supply the photos), instrumented benches in `app/src/androidTest` (synthetic replay, envelope sweep, real photos). CI runs unit tests and a debug build on every push. The real-photo LED replay (`bench/led_replay.sh`) needs photos that are not in the repo. Every design decision and the evidence for it is in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 to ADR-021).
 
 ## Build
 
