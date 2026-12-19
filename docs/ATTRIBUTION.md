@@ -10,6 +10,8 @@
 
 Board fixtures in `fixtures/` are wholly original synthetic images with fictional destinations.
 
+The LED digit model `app/src/main/assets/lednet.bin` is our own: trained from scratch with `ml/synth.py` and `ml/train.py` on LED strips we generate ourselves, with no third-party data and no real photos (ADR-021).
+
 ## Real station-board photos (test material only)
 
 The real-photo evaluation (`RealPhotoBench`, `RealOcrReplay`) uses these photographs from Wikimedia Commons. The photos themselves are **not** stored in this repository; `bench/push_real.sh` copies local crops to a test device. `app/src/test/resources/real/ocr-frames.txt` holds the text ML Kit recognised on crops of photos 2, 3, 7 and 8, and `truth.csv` holds platform numbers we read off those photos by eye. Both are derived from the photos and are shared under the same licence as the photo they come from.
