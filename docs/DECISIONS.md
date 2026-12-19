@@ -139,5 +139,6 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
     - Held upright: 0 right, 9 refused (8 scans in the first session, 1 in the second).
     - Held sideways: **3 right** (train 14208, platform 6; 1.6 to 1.9 s from tap to answer), 2 refused. The refusals came first; in the first of them the photo was not full-screen.
     - This is one train on one photo that was also used for tuning. It shows the path works on a phone; it is not an accuracy figure. A real LED board at a station has not been tried.
+  - Release candidate (LED + Hindi merged, e808cce): emulator test9 (120 generated cases, `bench/results/test9-emulator.csv`): **58/60 correct, 0 wrong, 60/60 must-refuse cases refused**; real-photo replay unchanged (39 right, 0 wrong, 39 refused; 543 absent-number scans, 0 answered). 75 unit tests pass.
 - **Answer key fix:** five of six New Delhi (`r8`) labels in `truth.csv` had the platform of a neighbouring row. Corrected: 12218→3, 12566→14, 12392→8, 12459→1, 12449→3. Those cases were refused before and after, so no earlier published number changes.
 - **Not claimed:** the real-photo numbers from development were measured on the same photos used to tune the rules, so they are not a held-out result. New Delhi (`r8`) answers only 3 of 18 scans and Howrah (`r2`) none.

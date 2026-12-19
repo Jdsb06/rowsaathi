@@ -1,0 +1,28 @@
+cases: 120  (answerable 60, must-refuse 60)
+
+pipe | correct (answerable) | wrong answers (all) | false refusals | correct refusals | precision | mean OCR calls
+A    |  60/ 60 |  46 |   0 |  14/ 60 | 60/106 | 1.00
+B    |  59/ 60 |   8 |   1 |  52/ 60 | 59/67 | 1.00
+C    |  59/ 60 |   0 |   1 |  60/ 60 | 59/59 | 4.36
+D    |  58/ 60 |   0 |   2 |  60/ 60 | 58/58 | 4.85
+
+per category (correct+correct_refusal / n):
+  clear              A:15/15  B:15/15  C:15/15  D:15/15
+  covered_id         A:6/6  B:6/6  C:6/6  D:6/6
+  covered_pf         A:0/12 W12  B:12/12  C:12/12  D:12/12
+  decoy_numbers      A:4/4  B:4/4  C:4/4  D:4/4
+  display_change     A:0/8 W8  B:0/8 W8  C:8/8  D:8/8
+  duplicate_target   A:0/6 W6  B:6/6  C:6/6  D:6/6
+  flicker            A:4/4  B:4/4  C:4/4  D:4/4
+  headers_cropped    A:0/4 W4  B:4/4  C:4/4  D:4/4
+  low_contrast       A:8/8  B:7/8  C:8/8  D:8/8
+  missing_pf         A:0/6 W6  B:6/6  C:6/6  D:6/6
+  motion_blur        A:5/5  B:5/5  C:4/5  D:4/5
+  near_ids           A:10/10  B:10/10  C:10/10  D:9/10
+  perspective        A:8/8  B:8/8  C:8/8  D:8/8
+  pf_between_rows    A:0/10 W10  B:10/10  C:10/10  D:10/10
+  small_text         A:6/6  B:6/6  C:6/6  D:6/6
+  target_absent      A:8/8  B:8/8  C:8/8  D:8/8
+
+C vs D disagreements:
+  near_ids-0: truth=13 C=13 D=- strip_veto:27595 HILL ROAD 18:25 w 13
