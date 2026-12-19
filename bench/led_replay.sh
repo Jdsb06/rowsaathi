@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Real LED board photos through the whole LED path (ADR-020).
+# Real LED board photos through the whole LED path (ADR-021).
 #   record: photos in a folder → recogniser words + frames, on a device or emulator with the debug app installed
 #   replay: those recordings through LedBoard on the JVM, in seconds
 # usage: bench/led_replay.sh record <photo-dir> <adb-serial> <out-dir> [seed] [frames]

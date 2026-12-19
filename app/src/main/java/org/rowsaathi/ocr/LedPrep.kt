@@ -3,7 +3,7 @@ package org.rowsaathi.ocr
 import android.graphics.Bitmap
 
 /**
- * Clean-up for LED / dot-matrix station boards before OCR (ADR-020). Coloured LED text on black
+ * Clean-up for LED / dot-matrix station boards before OCR (ADR-021). Coloured LED text on black
  * (red, green, amber) has low luminance in standard grey conversion and is made of separate dots.
  * We take the brightest channel per pixel (so any LED colour becomes bright), stretch contrast,
  * soften by [blur] px so the dots join into strokes, and invert to dark text on white.

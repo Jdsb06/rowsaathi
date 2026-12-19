@@ -30,3 +30,7 @@ google-services.json
 *.hprof
 *.perfetto-trace
 bench/raw-device/
+
+# Python
+__pycache__/
+*.pt

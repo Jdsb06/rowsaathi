@@ -6,7 +6,7 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Finds the typed train's row on an LED board without needing the printed headings (ADR-020).
+ * Finds the typed train's row on an LED board without needing the printed headings (ADR-021).
  *
  * ML Kit only locates things here. The tilt is measured from neighbouring words, where a one-row slip
  * is geometrically impossible, and may change linearly down the board (a board seen from below). If the

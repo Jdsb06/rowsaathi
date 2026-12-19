@@ -42,7 +42,7 @@ class ReplayBench {
         val reader = MlKitReader()
         reader.read(SyntheticBoard.render()) // model warm-up, excluded
         val strip = StripCheck()
-        // Same decision function as the app: headed boards first, then the LED path (ADR-020).
+        // Same decision function as the app: headed boards first, then the LED path (ADR-021).
         val ctl = org.rowsaathi.core.ScanController(led = org.rowsaathi.core.LedBoard(org.rowsaathi.core.LedNet(
             InstrumentationRegistry.getInstrumentation().targetContext.assets.open("lednet.bin"))))
         val out = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "bench-$set.csv")

@@ -42,7 +42,7 @@ data class Candidate(
     val rowGap: Float,
     /** Boxes of every train-ID anchor in the TRAIN column (needed by the strip geometry). */
     val anchors: List<Box>,
-    /** Set only for LED boards, where [LedNet] has already reread the row from the pixels (ADR-020). */
+    /** Set only for LED boards, where [LedNet] has already reread the row from the pixels (ADR-021). */
     val ledBand: StripCheck.Strip? = null,
 )
 

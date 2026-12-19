@@ -59,7 +59,7 @@ class ScanController(
     /**
      * Decides one frame. Holds no scan state, so it may run off the UI thread (one caller at a time).
      * Headed boards go through [PairMatcher]. If that finds nothing and pixels are available, the LED
-     * path tries (ADR-020). If both can read the board and disagree, the frame is refused.
+     * path tries (ADR-021). If both can read the board and disagree, the frame is refused.
      */
     fun evaluate(frame: OcrFrame, target: String, px: Gray? = null): MatchResult {
         val strict = matcher.match(frame, target)
