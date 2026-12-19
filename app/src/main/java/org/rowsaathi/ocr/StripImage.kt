@@ -27,3 +27,13 @@ object StripImage {
         return out
     }
 }
+
+/** Brightest of R, G, B per pixel, so red, green, amber and white LEDs all come out bright. */
+fun grayOf(b: Bitmap): org.rowsaathi.core.Gray {
+    val w = b.width; val h = b.height; val row = IntArray(w); val out = ByteArray(w * h)
+    for (y in 0 until h) {
+        b.getPixels(row, 0, w, 0, y, w, 1)
+        for (x in 0 until w) { val c = row[x]; out[y * w + x] = maxOf((c shr 16) and 255, (c shr 8) and 255, c and 255).toByte() }
+    }
+    return org.rowsaathi.core.Gray(w, h, out)
+}

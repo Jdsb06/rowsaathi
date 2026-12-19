@@ -12,7 +12,6 @@ import org.rowsaathi.core.Consensus
 import org.rowsaathi.core.MatchResult
 import org.rowsaathi.core.NaiveBaseline
 import org.rowsaathi.core.OcrFrame
-import org.rowsaathi.core.PairMatcher
 import org.rowsaathi.core.StripCheck
 import org.rowsaathi.ocr.MlKitReader
 import java.io.File
@@ -42,34 +41,37 @@ class ReplayBench {
             Cases.NEGATIVE.mapValues { (_, n) -> maxOf(1, n * scale / (if (set == "dev") 3 else 1)) })
         val reader = MlKitReader()
         reader.read(SyntheticBoard.render()) // model warm-up, excluded
-        val matcher = PairMatcher(); val strip = StripCheck()
+        val strip = StripCheck()
+        // Same decision function as the app: headed boards first, then the LED path (ADR-020).
+        val ctl = org.rowsaathi.core.ScanController(led = org.rowsaathi.core.LedBoard(org.rowsaathi.core.LedNet(
+            InstrumentationRegistry.getInstrumentation().targetContext.assets.open("lednet.bin"))))
         val out = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "bench-$set.csv")
         out.writeText("case,category,target,truth,pipeline,answer,outcome,ocr_calls,ocr_ms,note\n")
         val ocrAll = ArrayList<Long>()
         for (case in cases) {
-            val bitmaps = ArrayList<Bitmap>(); val frames = ArrayList<OcrFrame>()
+            val bitmaps = ArrayList<Bitmap>(); val frames = ArrayList<OcrFrame>(); val grays = ArrayList<org.rowsaathi.core.Gray>()
             for (i in 0 until case.frames) {
                 val bmp = case.frame(i)
                 val t0 = SystemClock.elapsedRealtime()
                 val f = reader.read(bmp, timestampNanos = (i + 1) * 250 * ms)
                 ocrAll += SystemClock.elapsedRealtime() - t0
-                bitmaps += bmp; frames += f
+                bitmaps += bmp; frames += f; grays += org.rowsaathi.ocr.grayOf(bmp)
             }
             val a = Decision(NaiveBaseline.match(frames[0], case.target)?.second, 1, frames[0].ocrMillis)
-            val b = Decision((matcher.match(frames[0], case.target) as? MatchResult.Match)?.candidate?.pf, 1, frames[0].ocrMillis)
+            val b = Decision((ctl.evaluate(frames[0], case.target, grays[0]) as? MatchResult.Match)?.candidate?.pf, 1, frames[0].ocrMillis)
             // C and D
             val cons = Consensus()
             var agreed: Consensus.State.Agreed? = null; var used = 0; var usedMs = 0L; var cNote = "exhausted"
             for ((i, f) in frames.withIndex()) {
                 used = i + 1; usedMs += f.ocrMillis
-                when (val s = cons.offer(matcher.match(f, case.target), f)) {
+                when (val s = cons.offer(ctl.evaluate(f, case.target, grays[i]), f)) {
                     is Consensus.State.Agreed -> { agreed = s; cNote = "agreed@$used"; break }
                     Consensus.State.Changed -> { cNote = "changed@$used"; break }
                     else -> {}
                 }
             }
             val c = Decision(agreed?.candidate?.pf, used, usedMs, cNote)
-            val d = if (agreed == null) c.copy(note = cNote) else {
+            val d = if (agreed == null) c.copy(note = cNote) else if (agreed.candidate.ledBand != null) c.copy(note = "led") else {
                 val cand = agreed.candidate
                 val plan = strip.plan(cand, frames[used - 1].width, frames[used - 1].height)
                 if (plan == null) Decision(null, used, usedMs, "strip_unsafe") else {

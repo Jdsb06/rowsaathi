@@ -12,6 +12,7 @@ class ScanController(
     private val stripCheck: StripCheck = StripCheck(),
     private val deadlineNanos: Long = 4_000_000_000L,
     private val consensusFactory: () -> Consensus = { Consensus() },
+    private val led: LedBoard? = null,
 ) {
     /** Diagnostics for the metrics log only. */
     var lastStripWhy: String = ""
@@ -55,16 +56,34 @@ class ScanController(
 
     fun cancel() { generation++; state = State.Idle }
 
+    /**
+     * Decides one frame. Holds no scan state, so it may run off the UI thread (one caller at a time).
+     * Headed boards go through [PairMatcher]. If that finds nothing and pixels are available, the LED
+     * path tries (ADR-020). If both can read the board and disagree, the frame is refused.
+     */
+    fun evaluate(frame: OcrFrame, target: String, px: Gray? = null): MatchResult {
+        val strict = matcher.match(frame, target)
+        if (led == null || px == null) return strict
+        if (strict is MatchResult.NoMatch && strict.reason !in LED_MAY_TRY) return strict
+        val l = led.match(frame, target, px)
+        return when {
+            strict is MatchResult.NoMatch -> if (l is MatchResult.NoMatch && l.reason in LED_NOT_A_BOARD) strict else l
+            l is MatchResult.Match && l.candidate.pf != (strict as MatchResult.Match).candidate.pf -> MatchResult.NoMatch(Reject.PF_INVALID)
+            l is MatchResult.NoMatch && led.unsafe -> l
+            else -> strict
+        }
+    }
+
     /** A whole-frame OCR result. Returns the new state (unchanged if stale). */
-    fun onFrame(gen: Int, frame: OcrFrame): State {
+    fun onFrame(gen: Int, frame: OcrFrame, r: MatchResult = evaluate(frame, target)): State {
         if (gen != generation || state !is State.Scanning) return state
         framesSeen++
-        val r = matcher.match(frame, target)
         if (r is MatchResult.NoMatch) { rejectCounts.merge(r.reason, 1, Int::plus); lastRejectedFrame = frame } else framesMatched++
         state = when (val s = consensus.offer(r, frame)) {
             is Consensus.State.Collecting -> State.Scanning(s.votes, (r as? MatchResult.NoMatch)?.reason)
             Consensus.State.Changed -> State.Retry(RetryReason.DISPLAY_CHANGED)
-            is Consensus.State.Agreed -> stripCheck.plan(s.candidate, frame.width, frame.height).also { if (it == null) lastStripWhy = stripCheck.lastPlanWhy }
+            // LED rows were already reread from the pixels, on every one of the agreeing frames.
+            is Consensus.State.Agreed -> if (s.candidate.ledBand != null) State.Read(s.candidate, frame.timestampNanos) else stripCheck.plan(s.candidate, frame.width, frame.height).also { if (it == null) lastStripWhy = stripCheck.lastPlanWhy }
                 ?.let { State.CheckingStrip(s.candidate, it) } ?: State.Retry(RetryReason.STRIP_UNSAFE)
         }
         return state
@@ -107,6 +126,10 @@ class ScanController(
     }
 
     companion object {
+        /** Refusals that can come from LED lettering, missing headings or tilt. Duplicates and ambiguous cells are final. */
+        private val LED_MAY_TRY = setOf(Reject.HEADERS_MISSING, Reject.HEADERS_DUPLICATED, Reject.HEADERS_MISALIGNED, Reject.SKEWED,
+            Reject.TARGET_NOT_FOUND, Reject.ROWS_TOO_CLOSE, Reject.TOO_FEW_ROWS, Reject.PF_MISSING, Reject.PF_INVALID, Reject.TIME_MISSING)
+        private val LED_NOT_A_BOARD = setOf(Reject.HEADERS_MISSING, Reject.TOO_FEW_ROWS)
         /** Kept for callers that show the cue as on-screen text for the latest frame. */
         fun cueFor(r: Reject?): String? = CueGate.cueFor(r)
     }

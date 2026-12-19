@@ -49,13 +49,20 @@ class MlKitReader : AutoCloseable {
     override fun close() = recognizer.close()
 
     companion object {
+        /** Corner points run clockwise from the top left; averages the top and bottom edges. */
+        private fun slopeOf(p: Array<android.graphics.Point>?): Float? {
+            if (p == null || p.size != 4) return null
+            val dx = (p[1].x - p[0].x + p[2].x - p[3].x).toFloat()
+            return if (dx < 8f) null else (p[1].y - p[0].y + p[2].y - p[3].y) / dx
+        }
+
         fun toFrame(text: Text, w: Int, h: Int, ts: Long, ms: Long): OcrFrame {
             val tokens = ArrayList<Token>()
             for (block in text.textBlocks) for (line in block.lines) for (el in line.elements) {
                 val r = el.boundingBox ?: continue
                 val chars = el.symbols.mapNotNull { sy -> sy.boundingBox?.let { Box(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) } }
                     .takeIf { it.size == el.text.length }
-                tokens += Token(el.text, Box(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat()), chars)
+                tokens += Token(el.text, Box(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat()), chars, slopeOf(el.cornerPoints))
             }
             return OcrFrame(w, h, org.rowsaathi.core.TokenSplit.splitAll(tokens), ts, ms)
         }

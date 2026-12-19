@@ -31,7 +31,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var reader: MlKitReader
     private lateinit var camera: CameraSession
     private lateinit var out: AccessibleOutput
-    private val scan = ScanController()
+    private val scan by lazy { ScanController(led = org.rowsaathi.core.LedBoard(org.rowsaathi.core.LedNet(assets.open("lednet.bin")))) }
+    /** One worker, so frames are decided in order and off the UI thread. */
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private var lastDecideMs = 0L
     private val main = Handler(Looper.getMainLooper())
 
     private var gen = 0
@@ -77,7 +80,15 @@ class MainActivity : AppCompatActivity() {
         reader = MlKitReader()
         out = AccessibleOutput(this)
         camera = CameraSession(this, reader)
-        camera.listener = CameraSession.FrameListener { frame, bmp -> runOnUiThread { onFrame(frame, bmp) } }
+        camera.listener = CameraSession.FrameListener { frame, bmp ->
+            val g = gen; val target = scan.target
+            if (worker.isShutdown) bmp?.recycle() else worker.execute {
+                val t0 = SystemClock.elapsedRealtime()
+                val r = scan.evaluate(frame, target, bmp?.let { org.rowsaathi.ocr.grayOf(it) })
+                val ms = SystemClock.elapsedRealtime() - t0
+                runOnUiThread { lastDecideMs = ms; onFrame(frame, bmp, g, r) }
+            }
+        }
 
         b.trainInput.doAfterTextChanged { e ->
             val digits = e?.toString().orEmpty()
@@ -158,11 +169,13 @@ class MainActivity : AppCompatActivity() {
         b.resultCard.accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
     }
 
-    private fun onFrame(frame: OcrFrame, bmp: Bitmap?) {
-        if (scan.state !is State.Scanning) { bmp?.recycle(); return }
+    private fun onFrame(frame: OcrFrame, bmp: Bitmap?, g: Int, r: org.rowsaathi.core.MatchResult) {
+        if (g != gen || scan.state !is State.Scanning) { bmp?.recycle(); return }
         ocrTimes += frame.ocrMillis
         lastBitmap?.recycle(); lastBitmap = bmp
-        val st = scan.onFrame(gen, frame)
+        val st = scan.onFrame(g, frame, r)
+        // LED boards: the row is already verified; cut its picture for the answer card.
+        (st as? State.Read)?.candidate?.ledBand?.let { band -> bmp?.let { stripBitmap = org.rowsaathi.ocr.StripImage.cut(it, band) } }
         if (st is State.Scanning) cues.offer(st.lastReject, SystemClock.elapsedRealtimeNanos())?.let { out.say(b.statusText, it) }
         val target = scan.target
         val cand = (st as? State.CheckingStrip)?.candidate
@@ -254,7 +267,7 @@ class MainActivity : AppCompatActivity() {
     private var lastOutcome = ""
     private fun metric(outcome: String) {
         val ms = (SystemClock.elapsedRealtimeNanos() - tapNanos) / 1_000_000
-        lastOutcome = "$outcome tap→result ${ms} ms frames ${scan.framesSeen} matched ${scan.framesMatched} strip ${lastStripMs} ms"
+        lastOutcome = "$outcome tap→result ${ms} ms frames ${scan.framesSeen} matched ${scan.framesMatched} strip ${lastStripMs} ms decide ${lastDecideMs} ms"
         val pf = (scan.state as? State.Read)?.candidate?.let { " answer=${it.train}/${it.pf}" } ?: ""
         val why = (if (outcome.contains("STRIP_UNSAFE")) " why=${scan.lastStripWhy}" else "") +
             (if (scan.rejectCounts.isNotEmpty()) " rejects=" + scan.rejectCounts.entries.joinToString(",") { "${it.key}:${it.value}" } else "")
@@ -306,7 +319,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        camera.shutdown(); reader.close(); out.shutdown()
+        camera.shutdown(); worker.shutdown(); reader.close(); out.shutdown()
         super.onDestroy()
     }
 }

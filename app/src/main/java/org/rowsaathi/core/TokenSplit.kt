@@ -36,7 +36,7 @@ object TokenSplit {
             return parts.flatMap { rg ->
                 val cs = chars.subList(rg.first, rg.last + 1)
                 val box = Box(cs.minOf { it.left }, cs.minOf { it.top }, cs.maxOf { it.right }, cs.maxOf { it.bottom })
-                split(Token(t.text.substring(rg), box, cs))
+                split(Token(t.text.substring(rg), box, cs, t.slope))
             }
         }
         return listOf(t)

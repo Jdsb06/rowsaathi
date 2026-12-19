@@ -17,7 +17,11 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
  * [chars] holds one box per character when the recogniser provides them (used only to split
  * merged cells, see [TokenSplit]); null otherwise.
  */
-data class Token(val text: String, val box: Box, val chars: List<Box>? = null)
+data class Token(
+    val text: String, val box: Box, val chars: List<Box>? = null,
+    /** dy/dx of the word's own baseline from the recogniser's corner points, when it gives them. */
+    val slope: Float? = null,
+)
 
 /** Recogniser output for one upright image. */
 data class OcrFrame(
