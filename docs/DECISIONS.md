@@ -129,6 +129,9 @@ Dated, short ADRs. Newest last. Each records what we chose, why, and what would 
     - The uncropped photos were tried only with numbers that are not on the board. Matching averaged 2 ms per frame on a laptop JVM, without OCR; this is not a phone figure.
   - Emulator benchmark test8 (120 generated cases, `bench/results/test8-emulator.csv`): **58/60 correct, 0 wrong, 60/60 must-refuse cases refused** (test7: 57/60, 0 wrong, 60/60).
   - Found by test8: one regex in `LedBoard` (`[:]`) compiled on the JVM but threw `PatternSyntaxException` on Android, so the class could not load on any device. JVM tests could not show it. Fixed in 68b2811 by writing `:?`.
-  - Phone (Redmi, debug build, `r7_crop` on a laptop screen): no crash; 8 scans, **0 answers, 0 wrong, 8 refused** (TARGET_NOT_FOUND). The logged frames were upright, not sideways. **Pending:** the sideways check, and any correct live answer from an LED board.
+  - Phone (Redmi, debug build at e4b957c, `r7_crop` on a laptop screen), no crash and **0 wrong** in 14 scans:
+    - Held upright: 0 right, 9 refused (8 scans in the first session, 1 in the second).
+    - Held sideways: **3 right** (train 14208, platform 6; 1.6 to 1.9 s from tap to answer), 2 refused. The refusals came first; in the first of them the photo was not full-screen.
+    - This is one train on one photo that was also used for tuning. It shows the path works on a phone; it is not an accuracy figure. A real LED board at a station has not been tried.
 - **Answer key fix:** five of six New Delhi (`r8`) labels in `truth.csv` had the platform of a neighbouring row. Corrected: 12218→3, 12566→14, 12392→8, 12459→1, 12449→3. Those cases were refused before and after, so no earlier published number changes.
 - **Not claimed:** the real-photo numbers from development were measured on the same photos used to tune the rules, so they are not a held-out result. New Delhi (`r8`) answers only 3 of 18 scans and Howrah (`r2`) none.
