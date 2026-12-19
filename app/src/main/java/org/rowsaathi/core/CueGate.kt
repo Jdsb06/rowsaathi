@@ -26,7 +26,7 @@ class CueGate(private val repeats: Int = 2, private val gapNanos: Long = 1_500_0
     companion object {
         fun cueFor(r: Reject?): String? = when (r) {
             Reject.NO_TEXT -> "Board not in view. Aim at the display."
-            Reject.HEADERS_MISSING, Reject.HEADERS_MISALIGNED, Reject.HEADERS_DUPLICATED -> "Include the TRAIN and PF headings."
+            Reject.HEADERS_MISSING, Reject.HEADERS_MISALIGNED, Reject.HEADERS_DUPLICATED -> "Include the TRAIN and PF headings. For a wide board, hold the phone sideways."
             Reject.SKEWED -> "Hold the phone level with the board."
             Reject.CLIPPED -> "Fit the whole board on screen."
             Reject.ROWS_TOO_CLOSE, Reject.TOO_FEW_ROWS -> "Zoom in while keeping both columns."

@@ -31,11 +31,14 @@ class RealPhotoBench {
         val reader = MlKitReader(); val matcher = PairMatcher(); val strip = StripCheck()
         val out = File(dir, "real-results.csv"); out.writeText("image,train,truth,B,D,why\n")
         val cache = HashMap<String, Bitmap>()
+        // Frame size the board is fitted into; default 1280×720, override with -e fw / -e fh.
+        val args = InstrumentationRegistry.getArguments()
+        val fw = args.getString("fw")?.toFloat() ?: 1280f; val fh = args.getString("fh")?.toFloat() ?: 720f
         for ((img, train, pf) in truth) {
             val board = cache.getOrPut(img) {
                 // Fit the photo inside the 1280×720 analysis frame, as if the user framed the board.
                 val raw = BitmapFactory.decodeFile(File(dir, img).path)
-                val k = minOf(1280f / raw.width, 720f / raw.height)
+                val k = minOf(fw / raw.width, fh / raw.height)
                 Bitmap.createScaledBitmap(raw, (raw.width * k).toInt(), (raw.height * k).toInt(), true).also { if (it !== raw) raw.recycle() }
             }
             val rnd = Random((img + train).hashCode().toLong())
@@ -54,7 +57,7 @@ class RealPhotoBench {
             }
             var d: String? = null
             agreed?.let { a ->
-                val p = strip.plan(a.candidate, 1280, 720)
+                val p = strip.plan(a.candidate, agreedBmp!!.width, agreedBmp!!.height)
                 if (p == null) why = "strip:" + strip.lastPlanWhy else {
                     val crop = StripImage.cut(agreedBmp!!, p)
                     val r = strip.verify(a.candidate, p, reader.read(crop)); crop.recycle()

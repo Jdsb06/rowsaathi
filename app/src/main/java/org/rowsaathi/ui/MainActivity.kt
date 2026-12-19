@@ -273,12 +273,28 @@ class MainActivity : AppCompatActivity() {
 
     // Keep the screen awake while the app is in front: a user aiming at a board should not lose the
     // preview to the lock screen mid-scan. Released automatically when the activity leaves the screen.
+    private val tilt by lazy {
+        object : android.view.OrientationEventListener(this) {
+            override fun onOrientationChanged(deg: Int) {
+                if (deg == ORIENTATION_UNKNOWN) return
+                camera.setDeviceRotation(when (deg) {
+                    in 45 until 135 -> android.view.Surface.ROTATION_270
+                    in 135 until 225 -> android.view.Surface.ROTATION_180
+                    in 225 until 315 -> android.view.Surface.ROTATION_90
+                    else -> android.view.Surface.ROTATION_0
+                })
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        if (tilt.canDetectOrientation()) tilt.enable()
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onPause() {
+        tilt.disable()
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onPause()
     }

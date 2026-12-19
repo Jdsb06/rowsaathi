@@ -179,3 +179,6 @@ Board on a laptop screen, phone about 50 cm away, 5 scans per board. Log: `bench
 | Platform covered | 0 | 0 | 5/5 | ~4.06 s (deadline) |
 
 Before ADR-017 the same portrait setup read the clear board 2/5 and the reordered board ended "Platform unclear". Frames with an unread platform cell still occur (PF_MISSING 1–3 per scan) but no longer reset agreement. On the covered board the new spoken cue "Platform number not readable. Zoom in, or tilt slightly to avoid glare." appeared on screen and the offline TTS engine played audio during the scan.
+
+## Real board photos shown on a laptop, live on the Redmi (2026-12-19 11:45 IST)
+4 Wikimedia Commons boards (r2, r3, r7, r8), 10 trains, 2 scans each at 1× plus 5 at 2×: **0 correct, 0 wrong, 25 refused**. Log: `bench/results/live/real-photos-on-laptop-redmi.log`. Offline board-size sweep on the emulator (650 / 1150 / 2300 px wide): 0 answers, 0 wrong (`bench/results/real/real-w*-emulator.csv`). See ADR-019.

@@ -58,6 +58,19 @@ class CameraSession(
     private var lastAcceptedMs = 0L
     private var provider: ProcessCameraProvider? = null
     private var cam: androidx.camera.core.Camera? = null
+    private var analysisUse: ImageAnalysis? = null
+    @Volatile private var deviceRotation: Int = android.view.Surface.ROTATION_0
+
+    /**
+     * The UI is locked to portrait, but a wide board fills far more sensor pixels when the phone is
+     * held sideways (1920 px across instead of 1080). Following the physical rotation keeps the
+     * analysis frames upright, so OCR and the row geometry see the board the right way up (ADR-019).
+     */
+    fun setDeviceRotation(surfaceRotation: Int) {
+        if (surfaceRotation == deviceRotation) return
+        deviceRotation = surfaceRotation
+        analysisUse?.targetRotation = surfaceRotation
+    }
 
     /**
      * Digital zoom for small or distant boards. Applies to preview and analysis alike, so OCR gets
@@ -89,7 +102,9 @@ class CameraSession(
                 val analysis = ImageAnalysis.Builder()
                     .setResolutionSelector(selector)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .setTargetRotation(deviceRotation)
                     .build()
+                analysisUse = analysis
                 analysis.setAnalyzer(executor, ::analyse)
                 p.unbindAll()
                 cam = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)

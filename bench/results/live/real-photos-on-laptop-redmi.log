@@ -1,0 +1,25 @@
+r3_crop.jpg 12231 truth=2 :: retry:FRAMING tap→result 4059 ms frames 12 matched 0 strip 0 ms rejects=HEADERS_MISSING:12
+r3_crop.jpg 12231 truth=2 :: retry:FRAMING tap→result 4035 ms frames 14 matched 0 strip 0 ms rejects=HEADERS_MISSING:14
+r3_crop.jpg 19402 truth=3 :: retry:FRAMING tap→result 4072 ms frames 17 matched 0 strip 0 ms rejects=HEADERS_MISSING:17
+r3_crop.jpg 19402 truth=3 :: retry:FRAMING tap→result 4063 ms frames 17 matched 0 strip 0 ms rejects=HEADERS_MISSING:17
+r3_crop.jpg 22417 truth=7 :: retry:FRAMING tap→result 4087 ms frames 16 matched 0 strip 0 ms rejects=HEADERS_MISSING:16
+r3_crop.jpg 22417 truth=7 :: retry:FRAMING tap→result 4106 ms frames 16 matched 0 strip 0 ms rejects=HEADERS_MISSING:16
+r7_crop.jpg 04402 truth=15 :: retry:TARGET_NOT_FOUND tap→result 4059 ms frames 15 matched 0 strip 0 ms rejects=TARGET_NOT_FOUND:12,HEADERS_MISSING:3
+r7_crop.jpg 04402 truth=15 :: retry:TARGET_NOT_FOUND tap→result 4027 ms frames 15 matched 0 strip 0 ms rejects=TARGET_NOT_FOUND:15
+r7_crop.jpg 14033 truth=11 :: retry:TARGET_NOT_FOUND tap→result 4036 ms frames 15 matched 0 strip 0 ms rejects=TARGET_NOT_FOUND:15
+r7_crop.jpg 14033 truth=11 :: retry:TARGET_NOT_FOUND tap→result 4139 ms frames 16 matched 0 strip 0 ms rejects=TARGET_NOT_FOUND:16
+r7_crop.jpg 04092 truth=16 :: retry:TARGET_NOT_FOUND tap→result 4023 ms frames 16 matched 0 strip 0 ms rejects=TARGET_NOT_FOUND:16
+r7_crop.jpg 04092 truth=16 :: retry:TARGET_NOT_FOUND tap→result 4083 ms frames 16 matched 0 strip 0 ms rejects=TARGET_NOT_FOUND:16
+r8_crop.jpg 12218 truth=6 :: retry:FRAMING tap→result 4102 ms frames 19 matched 0 strip 0 ms rejects=HEADERS_MISSING:18,NO_TEXT:1
+r8_crop.jpg 12218 truth=6 :: retry:FRAMING tap→result 4089 ms frames 18 matched 0 strip 0 ms rejects=HEADERS_MISSING:18
+r8_crop.jpg 12392 truth=14 :: retry:FRAMING tap→result 4093 ms frames 18 matched 0 strip 0 ms rejects=HEADERS_MISSING:18
+r8_crop.jpg 12392 truth=14 :: retry:FRAMING tap→result 4106 ms frames 12 matched 0 strip 0 ms rejects=HEADERS_MISSING:12
+r8_crop.jpg 20807 truth=4 :: retry:FRAMING tap→result 4055 ms frames 14 matched 0 strip 0 ms rejects=HEADERS_MISSING:14
+r8_crop.jpg 20807 truth=4 :: retry:FRAMING tap→result 4028 ms frames 17 matched 0 strip 0 ms rejects=HEADERS_MISSING:17
+r2_crop.jpg 12332 truth=9 :: retry:FRAMING tap→result 4112 ms frames 15 matched 0 strip 0 ms rejects=HEADERS_MISSING:12,NO_TEXT:3
+r2_crop.jpg 12332 truth=9 :: retry:FRAMING tap→result 4020 ms frames 18 matched 0 strip 0 ms rejects=HEADERS_MISSING:15,NO_TEXT:3
+ZOOM2 r3_crop.jpg 12231 truth=2 :: retry:FRAMING tap→result 4070 ms frames 19 matched 0 strip 0 ms rejects=NO_TEXT:19
+ZOOM2 r3_crop.jpg 12231 truth=2 :: retry:FRAMING tap→result 4029 ms frames 15 matched 0 strip 0 ms rejects=HEADERS_MISSING:4,NO_TEXT:11
+ZOOM2 r3_crop.jpg 19402 truth=3 :: retry:FRAMING tap→result 4107 ms frames 13 matched 0 strip 0 ms rejects=HEADERS_MISALIGNED:1,HEADERS_MISSING:12
+ZOOM2 r3_crop.jpg 19402 truth=3 :: retry:FRAMING tap→result 4045 ms frames 17 matched 0 strip 0 ms rejects=HEADERS_MISSING:17
+ZOOM2 r3_crop.jpg 22417 truth=7 :: retry:FRAMING tap→result 4026 ms frames 17 matched 0 strip 0 ms rejects=HEADERS_MISSING:1,NO_TEXT:16
