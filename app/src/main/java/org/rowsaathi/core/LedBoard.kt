@@ -183,7 +183,7 @@ class LedBoard(private val net: LedNet, private val minConf: Float = 0.80f) {
         const val ZERO_LOOK = "8SO\$DQ"
         /** Characters ML Kit returns for LED digits. Loose on purpose: this only locates the cells, [LedNet] must read real digits there. */
         private const val X = "[0-9SO\$EIlN|]"
-        private val TAIL = Regex("($X{1,2}[:.\\-]$X{2}|$X{4})(\\s*[ADÀÁÂ][:]?\\s*|\\s+)($X{1,2})(?=\\s|$)")
+        private val TAIL = Regex("($X{1,2}[:.\\-]$X{2}|$X{4})(\\s*[ADÀÁÂ]:?\\s*|\\s+)($X{1,2})(?=\\s|$)")
         private val LED_TAIL = Regex("([0-2][0-9]):?([0-5][0-9])[AD]?([0-9]{1,2})")
 
         fun plausible(seen: String, target: String): Boolean {
