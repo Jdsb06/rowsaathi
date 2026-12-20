@@ -1,6 +1,8 @@
 # RowSaathi
 
-**An offline Android app that tells you which platform the station board shows for your train, and says "I'm not sure" instead of guessing.**
+**Your train leaves in six minutes, and you can't read the station board. Type your train number, point your phone at the board, and hear your platform.**
+
+RowSaathi is an offline Android app. If it can't be sure, it says "scan again" instead of guessing.
 
 iQOO Builders Cup 2026 (India) · Open Innovation · Round 2 prototype · Team `jdsb`
 
