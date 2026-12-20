@@ -3,7 +3,7 @@
 <h3 align="center">Type your train number. Point at the station board. Hear your platform, or an honest "scan again".</h3>
 
 <p align="center">
-<a href="https://github.com/Jdsb06/rowsaathi/actions/workflows/ci.yml"><img src="https://github.com/Jdsb06/rowsaathi/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+<a href="https://github.com/Jdsb06/rowsaathi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Jdsb06/rowsaathi/ci.yml?branch=main&label=tests&labelColor=102035" alt="Test status"></a>
 <img src="https://img.shields.io/badge/internet_permission-none-74E5BD?labelColor=102035" alt="Internet permission: none">
 <img src="https://img.shields.io/badge/wrong_platforms-0_of_360_test_cases-74E5BD?labelColor=102035" alt="0 wrong platforms in 360 computer-made test cases">
 <img src="https://img.shields.io/badge/Android-8.0%2B-FFD266?labelColor=102035" alt="Android 8.0 or newer">
@@ -68,14 +68,13 @@ Then use your finger: cover the platform on any board and scan again. For a phot
 It never asks "which number is closest?" Every check below can stop the scan.
 
 ```mermaid
-flowchart LR
-  A["📷 Camera frame"] --> B["Read every word<br/>and where it sits"]
-  B --> C{"Your exact number,<br/>once on the board?"}
+flowchart TD
+  A["📷 Read every word on the board, and where it sits"] --> C{"Your exact number,<br/>once on the board?"}
   C -- yes --> D{"Exactly one platform<br/>on the same row?"}
-  D -- yes --> E{"Row or digits read again:<br/>same answer?"}
+  D -- yes --> E{"Read again:<br/>same answer?"}
   E -- yes --> F{"Three frames<br/>agree?"}
-  F -- yes --> G["✅ Platform 6<br/>see · hear · feel"]
-  C -- no --> R["✋ Scan again<br/>no number given"]
+  F -- yes --> G["✅ <b>Platform 6</b><br/>see · hear · feel"]
+  C -- no --> R["✋ <b>Scan again</b><br/>no number given"]
   D -- no --> R
   E -- no --> R
   F -- no --> R
@@ -166,14 +165,9 @@ Jashandeep Singh Bedi, a computer science student at IIIT Bangalore, working sol
 
 ## What happens next
 
-```mermaid
-flowchart LR
-  A["<b>Today</b><br/>Works offline on a phone<br/>0 wrong in our tests"] --> B["<b>Finale</b><br/>Same tests<br/>on the iQOO phone"]
-  B --> C["<b>One station</b><br/>8 weeks, a person<br/>checks every scan"]
-  C --> D["<b>Two numbers</b><br/>How often it answers<br/>How often it's wrong"]
-  D --> E["<b>Then scale</b><br/>Travel apps license<br/>the button"]
-  style A fill:#74E5BD,stroke:#74E5BD,color:#060c15
-```
+| Today | → Finale | → One station | → Then scale |
+|---|---|---|---|
+| Works offline on a phone, with 0 wrong platforms in our tests | The same tests on the iQOO phone | 8 weeks, with a person checking every scan. Two numbers come out: how often it answers, and how often it's wrong | Travel apps license the button |
 
 We need one station or rail body to host the pilot, and 3–5 low-vision travellers willing to take part.
 
