@@ -1,0 +1,59 @@
+# Signed release APK (7a424ca), Redmi Note 13 Pro+, 20 Dec 2026, 16:22-16:33 IST
+# Photos of real LED boards, full-screen on a laptop. Lines are RowSaathiMetrics output, one per scan.
+# The first time on each line is a position in the screen recording, not a latency; 'tap->result' is the latency.
+# Photos also used for tuning.
+
+## Lucknow, train 13237 (platform 6), Hindi
+01 tap@1.1s result@2.3s HIT read tap→result 1212 ms frames 4 matched 3 strip 0 ms decide 115 ms answer=13237/6 rejects=TARGET_NOT_FOUND:1
+
+## Lucknow, train 12557 (platform 4), Hindi
+01 tap@1.1s result@3.0s HIT read tap→result 1924 ms frames 6 matched 4 strip 0 ms decide 102 ms answer=12557/4 rejects=TARGET_NOT_FOUND:1,PF_MISSING:1
+
+## Lucknow, train 13237 (platform 6), English
+01 tap@1.1s result@2.1s HIT read tap→result 1042 ms frames 3 matched 3 strip 0 ms decide 138 ms answer=13237/6
+02 tap@9.2s result@13.4s retry:FRAMING tap→result 4133 ms frames 11 matched 0 strip 0 ms decide 133 ms rejects=HEADERS_MISSING:6,TARGET_NOT_FOUND:2,PF_INVALID:2,PF_MISSING:1
+03 tap@16.9s result@20.1s HIT read tap→result 3191 ms frames 12 matched 4 strip 0 ms decide 126 ms answer=13237/6 rejects=PF_MISSING:8
+04 tap@27.2s result@29.3s HIT read tap→result 2112 ms frames 6 matched 3 strip 0 ms decide 105 ms answer=13237/6 rejects=HEADERS_MISSING:2,PF_MISSING:1
+
+## Lucknow, train 12557 (platform 4), English
+01 tap@1.1s result@2.3s HIT read tap→result 1221 ms frames 4 matched 3 strip 0 ms decide 109 ms answer=12557/4 rejects=PF_MISSING:1
+
+## Lucknow, train 12429 (platform 1), English
+01 tap@1.1s result@2.1s HIT read tap→result 1060 ms frames 3 matched 3 strip 0 ms decide 119 ms answer=12429/1
+
+## Lucknow, train 13237 (platform 6), Hindi
+01 tap@1.1s result@2.3s HIT read tap→result 1193 ms frames 3 matched 3 strip 0 ms decide 112 ms answer=13237/6
+02 tap@9.4s result@11.5s HIT read tap→result 2091 ms frames 5 matched 3 strip 0 ms decide 106 ms answer=13237/6 rejects=HEADERS_MISSING:2
+
+## Lucknow, train 19168 (platform 7), the row below covered with paper
+01 tap@1.1s result@3.2s HIT read tap→result 2106 ms frames 8 matched 5 strip 0 ms decide 129 ms answer=19168/7 rejects=TARGET_NOT_FOUND:1,PF_MISSING:2
+
+## Lucknow, train 13237, its platform covered with paper: must refuse
+01 tap@1.1s result@5.2s HIT retry:PLATFORM_UNCLEAR tap→result 4099 ms frames 14 matched 0 strip 0 ms decide 48 ms rejects=TARGET_NOT_FOUND:2,PF_MISSING:12
+02 tap@12.3s result@16.4s HIT retry:PLATFORM_UNCLEAR tap→result 4092 ms frames 15 matched 0 strip 0 ms decide 45 ms rejects=TARGET_NOT_FOUND:1,PF_MISSING:14
+03 tap@23.4s result@27.5s HIT retry:PLATFORM_UNCLEAR tap→result 4097 ms frames 16 matched 0 strip 0 ms decide 52 ms rejects=PF_MISSING:16
+
+## Delhi Junction, train 14208 (platform 6), 2x zoom
+01 tap@1.1s result@1.2s retry:TARGET_NOT_FOUND tap→result 4082 ms frames 15 matched 0 strip 0 ms decide 47 ms rejects=TARGET_NOT_FOUND:7,CLIPPED:3,PF_MISSING:5
+02 tap@25.2s result@25.6s retry:TARGET_NOT_FOUND tap→result 4109 ms frames 13 matched 0 strip 0 ms decide 94 ms rejects=HEADERS_MISSING:3,TARGET_NOT_FOUND:8,CLIPPED:1,PF_MISSING:1
+03 tap@29.9s result@30.6s retry:PLATFORM_UNCLEAR tap→result 4074 ms frames 16 matched 0 strip 0 ms decide 54 ms rejects=TARGET_NOT_FOUND:3,PF_MISSING:13
+04 tap@34.9s result@35.4s retry:PLATFORM_UNCLEAR tap→result 4014 ms frames 17 matched 2 strip 0 ms decide 14 ms rejects=TARGET_NOT_FOUND:4,PF_MISSING:11
+05 tap@39.7s result@40.2s retry:TARGET_NOT_FOUND tap→result 4057 ms frames 17 matched 0 strip 0 ms decide 93 ms rejects=TARGET_NOT_FOUND:8,PF_INVALID:1,PF_MISSING:8
+06 tap@44.5s result@45.0s retry:PLATFORM_UNCLEAR tap→result 4044 ms frames 17 matched 1 strip 0 ms decide 60 ms rejects=TARGET_NOT_FOUND:6,PF_MISSING:10
+07 tap@49.3s result@49.2s retry:PLATFORM_UNCLEAR tap→result 4081 ms frames 17 matched 0 strip 0 ms decide 91 ms rejects=TARGET_NOT_FOUND:2,PF_MISSING:15
+08 tap@53.7s result@53.8s retry:PLATFORM_UNCLEAR tap→result 4018 ms frames 16 matched 0 strip 0 ms decide 108 ms rejects=TARGET_NOT_FOUND:7,PF_MISSING:9
+09 tap@58.1s result@58.8s retry:PLATFORM_UNCLEAR tap→result 4060 ms frames 18 matched 1 strip 0 ms decide 42 ms rejects=TARGET_NOT_FOUND:5,PF_MISSING:12
+10 tap@63.0s result@69.0s retry:PLATFORM_UNCLEAR tap→result 4118 ms frames 17 matched 0 strip 0 ms decide 90 ms rejects=TARGET_NOT_FOUND:3,PF_MISSING:14
+11 tap@73.3s result@76.2s retry:PLATFORM_UNCLEAR tap→result 4116 ms frames 15 matched 0 strip 0 ms decide 22 ms rejects=HEADERS_MISSING:2,TARGET_NOT_FOUND:5,PF_MISSING:8
+12 tap@93.6s result@98.2s retry:TARGET_NOT_FOUND tap→result 4091 ms frames 15 matched 0 strip 0 ms decide 50 ms rejects=TARGET_NOT_FOUND:11,PF_MISSING:4
+13 tap@102.5s result@105.4s retry:TARGET_NOT_FOUND tap→result 4077 ms frames 15 matched 0 strip 0 ms decide 66 ms rejects=TARGET_NOT_FOUND:13,PF_MISSING:2
+
+## Delhi Junction, train 14208 (platform 6), 1x zoom
+01 tap@20.8s result@23.0s retry:PLATFORM_UNCLEAR tap→result 4044 ms frames 16 matched 0 strip 0 ms decide 120 ms rejects=TARGET_NOT_FOUND:4,PF_MISSING:12
+02 tap@26.6s result@27.7s retry:PLATFORM_UNCLEAR tap→result 4027 ms frames 16 matched 1 strip 0 ms decide 110 ms rejects=TARGET_NOT_FOUND:4,PF_MISSING:11
+03 tap@31.3s result@32.0s retry:PLATFORM_UNCLEAR tap→result 4069 ms frames 17 matched 1 strip 0 ms decide 100 ms rejects=TARGET_NOT_FOUND:7,PF_MISSING:9
+04 tap@35.6s result@41.9s retry:PLATFORM_UNCLEAR tap→result 4106 ms frames 17 matched 4 strip 0 ms decide 107 ms rejects=TARGET_NOT_FOUND:4,PF_MISSING:9
+05 tap@45.4s result@46.9s retry:TARGET_NOT_FOUND tap→result 4088 ms frames 17 matched 2 strip 0 ms decide 120 ms rejects=TARGET_NOT_FOUND:7,PF_INVALID:1,PF_MISSING:7
+06 tap@50.5s result@51.9s retry:PLATFORM_UNCLEAR tap→result 4036 ms frames 16 matched 3 strip 0 ms decide 137 ms rejects=TARGET_NOT_FOUND:3,PF_INVALID:1,PF_MISSING:9
+07 tap@55.5s result@56.1s retry:PLATFORM_UNCLEAR tap→result 4038 ms frames 15 matched 2 strip 0 ms decide 96 ms rejects=TARGET_NOT_FOUND:3,PF_MISSING:10
+08 tap@59.7s result@60.7s retry:TARGET_NOT_FOUND tap→result 4068 ms frames 15 matched 2 strip 0 ms decide 131 ms rejects=TARGET_NOT_FOUND:8,PF_MISSING:5

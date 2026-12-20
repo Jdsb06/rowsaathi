@@ -207,3 +207,15 @@ Test9 repeats test8's cases, so it checks that the merge changed nothing; it is 
 ## Phone check, signed release APK, 20 Dec 2026 (Redmi, airplane mode, `r7_crop` on a laptop, held sideways)
 
 22 scans of train 14208: 5 answered, all platform 6, **0 wrong**; 17 refused (`bench` log lines from `RowSaathiMetrics`; tap to answer 1.2, 1.9, 3.3, 3.6 and 4.0 s). The owner reports hearing the platform "6" spoken in both English and Hindi, and "scan again" on a covered board in Hindi. The log does not record language or the spoken words, so the Hindi claim rests on the owner's listening.
+
+## Phone check, signed release APK, 20 Dec 2026, afternoon (Redmi, photos of two LED boards on a laptop, held sideways)
+
+Screen-recorded for the demo video. Log: `bench/results/live/release-apk-20dec-redmi.log`. Both photos were also used to tune the rules.
+
+| Photo | Scans | Right | Wrong | Refused |
+|---|---|---|---|---|
+| Lucknow (`r3_crop`), trains 13237, 12557, 12429 and 19168, platform showing | 11 | 10 | **0** | 1 |
+| Lucknow, train 13237 with its platform covered by paper (must refuse) | 3 | not applicable | **0** | 3 |
+| Delhi Junction (`r7_crop`), train 14208 | 21 | 0 | **0** | 21 |
+
+With the paper still covering 13237's platform, the app read the row above (19168, platform 7) correctly, so the refusal was about that row and not the whole board. 13 of the Delhi scans were at 2x zoom. Lucknow answers took 1.0 to 3.2 s from tap to result.

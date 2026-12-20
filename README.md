@@ -1,77 +1,225 @@
-# RowSaathi
+<p align="center"><img src="docs/img/banner.jpg" alt="RowSaathi. It reads your row. Or it tells you it can't." width="100%"></p>
 
-**Your train leaves in six minutes, and you can't read the station board. Type your train number, point your phone at the board, and hear your platform.**
+<h3 align="center">Type your train number. Point at the station board. Hear your platform, or an honest "scan again".</h3>
 
-RowSaathi is an offline Android app. If it can't be sure, it says "scan again" instead of guessing.
+<p align="center">
+<a href="https://github.com/Jdsb06/rowsaathi/actions/workflows/ci.yml"><img src="https://github.com/Jdsb06/rowsaathi/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+<img src="https://img.shields.io/badge/internet_permission-none-74E5BD?labelColor=102035" alt="Internet permission: none">
+<img src="https://img.shields.io/badge/wrong_platforms-0_of_360_test_cases-74E5BD?labelColor=102035" alt="0 wrong platforms in 360 computer-made test cases">
+<img src="https://img.shields.io/badge/Android-8.0%2B-FFD266?labelColor=102035" alt="Android 8.0 or newer">
+</p>
 
-iQOO Builders Cup 2026 (India) · Open Innovation · Round 2 prototype · Team `jdsb`
+<p align="center">
+<b><a href="https://github.com/Jdsb06/rowsaathi/releases/tag/v0.1.0">⬇ Download the app</a></b> ·
+<b><a href="#try-to-break-it-2-minutes">Try to break it</a></b> ·
+<b><a href="#the-proof">See the proof</a></b> ·
+<b><a href="#what-youre-probably-asking">Your questions, answered</a></b>
+</p>
 
-## The problem
+<p align="center"><sub>iQOO Builders Cup 2026 · Open Innovation · Round 2 prototype · Team <code>jdsb</code> (solo)</sub></p>
 
-On an Indian departure board, the train number is at the left edge and the platform at the right. With low vision, poor light, a crowd or a language barrier, it is easy to land on the neighbouring row: `12672 … 4` instead of `12627 … 6`. A wrong platform is worse than no answer, because the traveller walks off confidently in the wrong direction.
+---
 
-## What RowSaathi does
+## Your train leaves in six minutes
 
-1. Type your five-digit train number. The app reads it back digit by digit.
-2. Point the phone at the board and tap **Scan board**.
-3. On-device ML Kit OCR reads every word and where it sits.
-4. **Geometry, not "nearest number":** the train number must be in the TRAIN column, and exactly one platform must be on the same row (tilt-corrected) in the PF column.
-5. **Three frames must agree** on the same pair, from the same place on the board.
-6. **Isolated reread:** the row is cut out using only the train-number positions (the platform never steers the crop), enlarged, and read again without its neighbours.
-7. Only if everything agrees does it answer: a full-screen high-contrast card shows the platform, the app speaks "Board shows train 1 2 6 2 7, platform 6", and the phone gives two long vibrations. Otherwise it says why it can't answer ("Platform unclear. Scan again.") with a different vibration, and announces no number.
+You've forgotten your glasses. You're on **12392**. Which platform?
 
-It reads what the board shows now. It doesn't predict platforms, doesn't use any railway feed, and doesn't replace staff.
+![A New Delhi station board. The row for train 12392 is lit and ends at platform 8. The row above it ends at platform 14.](docs/img/row-above.jpg)
+<sub>Photo: [New Delhi station board](https://commons.wikimedia.org/wiki/File:Train_status_board_at_New_Delhi_Railway_Station,_India.jpg), Ravi Dwivedi, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped, with highlights added.</sub>
 
-## Results (all measured)
+**It's platform 8.** If you said 14, you read the row above.
 
-Raw result files are in `bench/results/`. The synthetic tests can be re-run from this repo. The real-photo replay needs the Wikimedia Commons photos, which are credited but not stored here, and the phone scans of the LED photo are recorded in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-020, ADR-021).
+So did I. In my own answer key for this photo, **five of six trains had the platform from the row above**. I was sitting at a desk, with no train to catch.
 
-| Test | Correct | Wrong platforms | Must-refuse cases refused |
-|---|---|---|---|
-| Held-out synthetic boards, phone, runs v2–v4 (3 × 120 cases, each run once on a frozen build) | 173 / 180 | **0** | 180 / 180 |
-| Same 360 cases, naive "nearest number" reader (A) | 175 / 180 | 143 | 42 / 180 |
-| Held-out v6 after the Indian-layout rules (emulator, 120 cases) | 59 / 60 | **0** | 60 / 60 |
-| Live camera, board on a laptop screen, Redmi Note 13 Pro+ (70 scans) | 47 / 55 | **0** | 15 / 15 |
-| Same cases re-run on the merged build (LED reader + Hindi), emulator, 120 cases (test9; the same cases as test8) | 58 / 60 | **0** | 60 / 60 |
-| Real Indian LED-board photos, Wikimedia Commons, 4 cropped photos, 26 trains × 3 frame sizes (78 scans), LED reader on. **Also used to tune the rules: not a held-out result** | 39 / 78 | **0** | 543 / 543 scans of numbers not on the board (answered: 0) |
-| Same photos with the LED reader off | 5 / 78 | **0** | (not applicable: 73 scans refused, none wrong) |
-| Phone (Redmi), one real LED photo full-screen on a laptop, train 14208, 25 scans in two sessions on 19 Dec. Same photo as used for tuning; not an accuracy figure | 5 / 25 (sideways 5 / 16, upright 0 / 9) | **0** | the train is on the board; the other 20 scans were refusals |
+The number is at one end of a long row and the platform is at the other, so the eye slips. Now imagine that's your eyesight every day. An estimated [29.2 million people in India](https://web.archive.org/web/20250411072017/https://indiavisionatlasnpcb.aiims.edu/over-all-population/) had moderate or severe vision impairment in 2017.
 
-Speed on the Redmi Note 13 Pro+ (landscape build, 1280×720 analysis): tap to spoken answer p50 621 ms, p95 1045 ms; cold start median 876 ms; memory while scanning 182–195 MB with no growth. Details: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
+## The idea: refuse instead of guess
 
-**Known limits, stated plainly:**
-- Real LED boards: after ADR-021 the app answers some of them (39 of 78 scans on four real photos, none wrong) and refuses the rest. Those photos were also used to tune the rules, and the answer rate varies by board: New Delhi gave 3 of 18, Howrah none. No real station board has been tried yet ([docs/STATION_TEST_PLAN.md](docs/STATION_TEST_PLAN.md)).
-- **Hold the phone sideways for a wide LED board.** Upright, the board gets at most 1080 px across the frame; sideways it gets up to 1920. On the phone, upright scans of a real LED photo answered 0 of 9 (all refused); sideways answered 5 of 16 and refused the rest. The UI stays portrait, and the app's framing hint says "hold the phone sideways".
-- Portrait mode on the phone, clear boards on a laptop screen (19 Dec, before the LED reader): tap to result 0.64–2.4 s (9 of 10 under 1.4 s), 10 of 10 right, covered board 5 of 5 refused. The merged build adds a per-frame decision step (about 0.1–0.3 s on the phone); its clear-board latency has not been re-measured.
-- Boards are read in English only (the boards print Latin `TRAIN` / `PF`). The app itself speaks and shows English or हिंदी (switch at the top of the screen). Hindi speech needs an offline Hindi voice installed on the phone; without one the app says so on screen and shows text only (seen on the emulator, which has none). On the Redmi the offline Hindi voice spoke the refusal cues, and on 20 Dec, with the signed release APK in airplane mode, the owner heard it speak the platform (6) in Hindi as well as in English (heard by ear, not recorded in the logs). Hindi wording is waiting for review: [docs/HINDI_FOR_APPROVAL.md](docs/HINDI_FOR_APPROVAL.md).
+A wrong platform is worse than no answer, because you walk off confidently in the wrong direction. So RowSaathi was built around the refusal.
 
-## Accessibility
+<p align="center"><img src="docs/img/demo.gif" alt="The platform for train 13237 is covered with paper, and the app says scan again. Uncovered, the app answers platform 6." width="720"></p>
+<p align="center"><sub>Two real scans by the release app, cut together from our demo video. First the platform is covered with paper, and the app won't guess, even though it can read the rows around it. Uncovered, it answers.<br>Photo on the laptop: <a href="https://commons.wikimedia.org/wiki/File:Lucknow_NR_railway_station_train_status_board.jpg">Lucknow station board</a>, Ravi Dwivedi, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped.</sub></p>
 
-- Huge high-contrast answer card (mint for an answer, amber for a refusal), readable at arm's length.
-- Every spoken line also appears as on-screen text, for people who can't hear it.
-- Distinct vibration patterns: found (two long), unclear (three short), not visible (one short).
-- TalkBack announces the result card as soon as it appears; all controls are labelled.
-- At 200% system font size the controls scroll and stay reachable, in English and Hindi (checked on the emulator on 20 Dec; not yet on the phone). Portrait, one-handed; the train number stays visible while typing.
+**Every answer comes three ways:** see it (a huge high-contrast card), hear it (an offline voice, English or हिंदी), feel it (a different vibration for an answer and for a refusal).
 
-## Implementation
+<p align="center"><img src="docs/img/screens.jpg" alt="Three phone screens: platform 6 in mint, Scan again in amber, and platform 6 in Hindi." width="760"></p>
 
-| Stage | Where | Tests |
+## Try to break it (2 minutes)
+
+1. Install the APK from [Releases](https://github.com/Jdsb06/rowsaathi/releases/tag/v0.1.0) on any phone with Android 8 or newer. **Turn on airplane mode.**
+2. Open a board below full-screen on a laptop. If the screen is very bright, turn it down a little.
+3. Type the train number, hold the phone upright, and tap **Scan board**.
+
+| Open this board | Type | It should say |
 |---|---|---|
-| CameraX preview + analysis (keep only latest frame, one OCR in flight, 2× zoom toggle) | `capture/CameraSession.kt` | phone |
-| Bundled ML Kit Latin OCR with per-character boxes; merged LED cells split by exact patterns only | `ocr/MlKitReader.kt`, `core/TokenSplit.kt` | unit |
-| Spatial matcher: header aliases, tilt-corrected rows, A/D flags, platform 1–25 | `core/PairMatcher.kt` | unit + property + real-OCR replay |
-| Three-frame consensus, display-change detection | `core/Consensus.kt` | unit |
-| Isolated strip reread (ID-derived band, deskew, upscale) | `core/StripCheck.kt` | unit |
-| LED boards: find the row from the typed number, reread digits with our own 72k-weight model trained only on generated LED strips (ADR-021) | `core/LedBoard.kt`, `core/LedNet.kt`, `assets/lednet.bin`; training in `ml/` | unit + real-photo replay + emulator bench |
-| Scan state machine, 4 s deadline; frames decided on one worker thread | `core/ScanController.kt`, `ui/MainActivity.kt` | unit |
-| English / हिंदी screens and spoken lines; digits spoken one by one | `i18n/Lines.kt`, `res/values-hi/` | unit (parity, no platform before a verified read) |
-| Offline TTS, haptic patterns, TalkBack, result card | `ui/` | phone |
+| [1. Clear board](fixtures/boards/demo_1_clear.png) | `12627` | **Platform 6** |
+| [2. Platform covered, neighbours showing](fixtures/boards/demo_2_covered_pf_12627.png) | `12627` | **Scan again**, never 4 or 9 |
+| [3. Platform changed](fixtures/boards/demo_3_pf_changed_to_12.png) | `12627` | **Platform 12** |
+| [4. Rows in a new order](fixtures/boards/demo_4_reordered.png) | `12627` | **Platform 6** |
+| Any of them | `12672` | **Platform 4** (a look-alike number, a different row) |
 
-75 JVM unit tests (`./gradlew testDebugUnitTest`; one of them, the real-photo LED replay, is skipped unless you supply the photos), instrumented benches in `app/src/androidTest` (synthetic replay, envelope sweep, real photos). CI runs unit tests and a debug build on every push. The real-photo LED replay (`bench/led_replay.sh`) needs photos that are not in the repo. Every design decision and the evidence for it is in [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-001 to ADR-021).
+Then use your finger: cover the platform on any board and scan again. For a photo of a wide LED board, hold the phone **sideways**.
 
-## Build
+## How it decides
 
-Requirements: JDK 17+ (tested with JDK 25), Android SDK platform 36 + build-tools 36.0.0. Gradle 9.6.0 comes from the wrapper.
+![Illustration: the app finds your row on the board, cuts it out, reads it again, and checks that three frames agree.](docs/img/how.jpg)
+<sub>Illustration. Photo: Ravi Dwivedi, CC BY-SA 4.0, cropped.</sub>
+
+It never asks "which number is closest?" Every check below can stop the scan.
+
+```mermaid
+flowchart LR
+  A["📷 Camera frame"] --> B["Read every word<br/>and where it sits"]
+  B --> C{"Your exact number,<br/>once on the board?"}
+  C -- yes --> D{"Exactly one platform<br/>on the same row?"}
+  D -- yes --> E{"Row or digits read again:<br/>same answer?"}
+  E -- yes --> F{"Three frames<br/>agree?"}
+  F -- yes --> G["✅ Platform 6<br/>see · hear · feel"]
+  C -- no --> R["✋ Scan again<br/>no number given"]
+  D -- no --> R
+  E -- no --> R
+  F -- no --> R
+  style G fill:#74E5BD,stroke:#74E5BD,color:#060c15
+  style R fill:#FFD266,stroke:#FFD266,color:#060c15
+```
+
+- **Geometry, not nearness.** The platform must sit on the same tilt-corrected row as your number, in the platform column.
+- **A second read.** On ordinary boards the row is cut out, enlarged and read again without its neighbours. On LED boards our own small digit reader (about 72,000 weights, trained only on generated LED digits) must agree with Google's on-device reader.
+- **Time.** Three separate frames must agree. If the platform changes mid-scan, it says so and stops. After about four seconds without agreement, it refuses.
+- **All of it on the phone.** The app has no internet permission, so a photo can't leave.
+
+## The proof
+
+![On 360 computer-made test cases, picking the nearest number gave 143 wrong platforms. RowSaathi gave 0.](docs/img/proof.jpg)
+
+The same 360 cases, read by the same phone. The only difference is who decides.
+
+| Test | Right answers | Wrong platforms | Unsafe scans refused |
+|---|---|---|---|
+| Nearest-number reader, computer-made boards | 175 of 180 | **143** of 360 | 42 of 180 |
+| **RowSaathi**, the same boards, on a phone | 173 of 180 | **0** of 360 | 180 of 180 |
+| **RowSaathi**, live camera, board on a laptop screen | 47 of 55 | **0** of 70 | 15 of 15 |
+| **RowSaathi**, photos of real LED boards, replayed on a computer ¹ | 39 of 78 | **0** of 621 | 543 of 543 |
+| **RowSaathi** release app, Lucknow LED photo on a laptop, 20 Dec ¹ | 10 of 11 | **0** of 14 | 3 of 3 (platform covered) |
+
+¹ These photos were also used to tune the rules, so new boards may do worse.
+
+### What isn't proven yet
+
+- **No real station yet.** Everything above is computer-made boards, or photos of real boards. The [station test plan](docs/STATION_TEST_PLAN.md) is written.
+- **It refuses a lot on hard boards.** By photo: Lucknow 19 of 27, Delhi Junction 17 of 30, New Delhi 3 of 18, Howrah 0 of 3. On the phone, the Delhi photo was answered in 10 of 68 scans over 19 and 20 December. The other 58 were refusals.
+- **No sessions with low-vision users yet.** That people lose the row when they zoom in is our hypothesis.
+- **Zero wrong is evidence, not a guarantee.** The app says "Board shows…" and asks you to confirm changes with staff.
+
+## What you're probably asking
+
+<details open><summary><b>Isn't this just OCR? Google Lookout reads text too.</b></summary><br>
+
+Reading text gives you every number on the board. The hard part is knowing which one is yours, and staying quiet when you can't be sure. The table above shows the gap: with the same text reading, the simple rule gave 143 wrong platforms and ours gave 0.
+</details>
+
+<details><summary><b>Why not use a train app, the help desk or the announcement?</b></summary><br>
+
+Use them when they work. RowSaathi is for when the app has no platform, there's no signal, there's a queue, or you couldn't hear the announcement. It reads what this station's board shows right now. It doesn't predict platforms or replace staff.
+</details>
+
+<details><summary><b>It refused half the real photos. Isn't that a failure?</b></summary><br>
+
+It's the main thing to improve, and it's the safe way to fail. A refusal costs you one more scan. A wrong platform can cost you the train. With the LED reader turned off, the same 78 scans gave 5 answers. With it on, they gave 39, still with none wrong.
+</details>
+
+<details><summary><b>Who is it for, and can they aim the phone?</b></summary><br>
+
+First, people with low vision who can find the board and aim a phone, but lose the row. It should also help older travellers and anyone without their glasses. Spoken hints help with framing ("hold the phone sideways"). It isn't ready for independent use by blind travellers, and we don't claim it is.
+</details>
+
+<details><summary><b>How fast is it on a phone?</b></summary><br>
+
+On a Redmi Note 13 Pro+, clear boards took 0.6 to 2.4 seconds from tap to result, nine of ten under 1.4 s (before the LED reader was added). Answers on the Lucknow LED photo took 1.0 to 3.2 s. A refusal takes about four seconds. Memory stayed at 182–195 MB while scanning. We haven't measured it on an iQOO phone yet. That's the first job at the finale. Details: [performance report](docs/PERFORMANCE_REPORT.md).
+</details>
+
+<details><summary><b>How do I know it's really offline?</b></summary><br>
+
+Scan in airplane mode, or ask the APK itself:
+
+```bash
+aapt2 dump permissions RowSaathi-7a424ca.apk
+```
+
+Camera and vibration are the only phone permissions listed. Frames stay in memory for the current scan only. See [privacy](docs/PRIVACY.md).
+</details>
+
+<details><summary><b>Who pays?</b></summary><br>
+
+Passengers never do. The plan is a paid 8-week pilot at one station, hosted by the station or a rail body. If it holds up, train travel apps can license a "Scan the board" button. Scans run on the phone, so more users need no extra servers. We have no station, buyer or partner yet, and that they'd pay is an assumption the pilot would test.
+</details>
+
+<details><summary><b>Your own answer key was wrong. Why trust your numbers?</b></summary><br>
+
+We found the mistake, fixed it and [wrote it down](docs/DECISIONS.md). For the 360-case test, the right answers were fixed before any reading, the code was frozen before each run, and the seeds were new. We also published an earlier run where our test generator had a bug. Every raw result is in [`bench/results`](bench/results).
+</details>
+
+<details><summary><b>One person built this? What did AI do?</b></summary><br>
+
+Jashandeep Singh Bedi, a computer science student at IIIT Bangalore, working solo. Claude helped with code, tests and documentation, and [that's recorded](docs/AI_USAGE.md). Every number here comes from an actual run.
+</details>
+
+## What happens next
+
+```mermaid
+flowchart LR
+  A["<b>Today</b><br/>Works offline on a phone<br/>0 wrong in our tests"] --> B["<b>Finale</b><br/>Same tests<br/>on the iQOO phone"]
+  B --> C["<b>One station</b><br/>8 weeks, a person<br/>checks every scan"]
+  C --> D["<b>Two numbers</b><br/>How often it answers<br/>How often it's wrong"]
+  D --> E["<b>Then scale</b><br/>Travel apps license<br/>the button"]
+  style A fill:#74E5BD,stroke:#74E5BD,color:#060c15
+```
+
+We need one station or rail body to host the pilot, and 3–5 low-vision travellers willing to take part.
+
+## Look inside
+
+| If you want to check… | Open |
+|---|---|
+| The rule that stops a wrong row | [`core/PairMatcher.kt`](app/src/main/java/org/rowsaathi/core/PairMatcher.kt) |
+| Three frames must agree | [`core/Consensus.kt`](app/src/main/java/org/rowsaathi/core/Consensus.kt) |
+| The second read of the row | [`core/StripCheck.kt`](app/src/main/java/org/rowsaathi/core/StripCheck.kt) |
+| The LED reader and how it was trained | [`core/LedBoard.kt`](app/src/main/java/org/rowsaathi/core/LedBoard.kt), [`core/LedNet.kt`](app/src/main/java/org/rowsaathi/core/LedNet.kt), [`ml/`](ml) |
+| The only place a platform can enter a spoken sentence | [`i18n/Lines.kt`](app/src/main/java/org/rowsaathi/i18n/Lines.kt) |
+| The experiment, its method and its limits | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) |
+| Why each decision was made (21 records) | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| The whole design on one page | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+
+Kotlin, CameraX, bundled ML Kit, Android's offline voice. No backend and no account. The decision code is plain Kotlin with no Android in it, so it runs in unit tests on a laptop. There are 75 of them, and they run on every push.
+
+<details><summary><b>Accessibility details</b></summary><br>
+
+- Mint means an answer and amber means a refusal, and the words always say which.
+- Everything spoken also appears as text. Vibration: two long for found, three short for unclear, one short for not visible.
+- TalkBack announces the result card as soon as it appears, and every control is labelled.
+- At 200% font size the controls scroll and stay reachable (checked on the emulator, not yet on the phone).
+- Hindi speech needs an offline Hindi voice on the phone. Without one, the app says so and shows text. The [Hindi wording](docs/HINDI_FOR_APPROVAL.md) hasn't been reviewed by an outside Hindi speaker yet.
+</details>
+
+<details><summary><b>Every test run, including the later ones</b></summary><br>
+
+| Test | Right | Wrong | Must-refuse cases refused |
+|---|---|---|---|
+| Held-out runs v2–v4, phone, 3 × 120 cases | 173 / 180 | 0 | 180 / 180 |
+| v6, after the Indian board layouts, emulator | 59 / 60 | 0 | 60 / 60 |
+| test9, final code, emulator (same cases as test8) | 58 / 60 | 0 | 60 / 60 |
+| Portrait mode, clear boards on a laptop, phone, 19 Dec | 10 / 10 | 0 | 5 / 5 |
+| Delhi LED photo, phone, 19 Dec, train 14208 | 5 / 25 (sideways 5 / 16, upright 0 / 9) | 0 | |
+| Delhi LED photo, release app, 20 Dec morning | 5 / 22 | 0 | |
+| Delhi LED photo, release app, 20 Dec afternoon (13 scans at 2× zoom) | 0 / 21 | 0 | |
+| Lucknow LED photo, release app, 20 Dec | 10 / 11 | 0 | 3 / 3 |
+
+The synthetic tests can be re-run from this repo. The real photos are credited in [ATTRIBUTION](docs/ATTRIBUTION.md) but not stored here, apart from the pictures on this page.
+</details>
+
+<details><summary><b>Build it yourself</b></summary><br>
+
+You need JDK 17 or newer, Android SDK platform 36 and build-tools 36.0.0. Gradle comes with the wrapper.
 
 ```bash
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
@@ -79,16 +227,11 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Min Android 8.0 (API 26). If your network has broken IPv6 routes, prefix Gradle with `GRADLE_OPTS=-Djava.net.preferIPv4Stack=true`.
+If your network has broken IPv6 routes, put `GRADLE_OPTS=-Djava.net.preferIPv4Stack=true` in front of the Gradle command.
+</details>
 
-## Privacy
+## Licence
 
-Camera and vibration are the only permissions. The app has no network permission at all (ADR-011), so it can't upload anything. Frames stay in memory for the current scan only. See [docs/PRIVACY.md](docs/PRIVACY.md).
+The code is all rights reserved, with a [grant for the contest's organisers and evaluators](LICENSE). Third-party parts and the board photos keep their own licences, listed in [ATTRIBUTION](docs/ATTRIBUTION.md).
 
-## Stack
-
-Kotlin · single Activity, Android Views · CameraX 1.7.0 · ML Kit Text Recognition v2 (bundled Latin) 16.0.1 · Android TextToSpeech · Vibrator waveforms. No backend, no account. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## License
-
-All rights reserved for now (see [LICENSE](LICENSE)). Third-party components and the test photos keep their own licences, listed in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).
+<p align="center"><b>RowSaathi reads your row. Or tells you it can't.</b></p>

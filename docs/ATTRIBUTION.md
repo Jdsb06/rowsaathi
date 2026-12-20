@@ -14,7 +14,7 @@ The LED digit model `app/src/main/assets/lednet.bin` is our own: trained from sc
 
 ## Real station-board photos (test material only)
 
-The real-photo evaluation (`RealPhotoBench`, `RealOcrReplay`) uses these photographs from Wikimedia Commons. The photos themselves are **not** stored in this repository; `bench/push_real.sh` copies local crops to a test device. `app/src/test/resources/real/ocr-frames.txt` holds the text ML Kit recognised on crops of photos 2, 3, 7 and 8, and `truth.csv` holds platform numbers we read off those photos by eye. Both are derived from the photos and are shared under the same licence as the photo they come from.
+The real-photo evaluation (`RealPhotoBench`, `RealOcrReplay`) uses these photographs from Wikimedia Commons. The photos themselves are **not** stored in this repository, apart from the edited pictures listed at the end; `bench/push_real.sh` copies local crops to a test device. `app/src/test/resources/real/ocr-frames.txt` holds the text ML Kit recognised on crops of photos 2, 3, 7 and 8, and `truth.csv` holds platform numbers we read off those photos by eye. Both are derived from the photos and are shared under the same licence as the photo they come from.
 
 | # | Photo | Author | Licence |
 |---|---|---|---|
@@ -28,3 +28,7 @@ The real-photo evaluation (`RealPhotoBench`, `RealOcrReplay`) uses these photogr
 | 8 | [Train status board at New Delhi Railway Station, India](https://commons.wikimedia.org/wiki/File:Train_status_board_at_New_Delhi_Railway_Station,_India.jpg) | Ravi Dwivedi | CC BY-SA 4.0 |
 
 Licences: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The crops are cropped and scaled versions of the originals; no other changes.
+
+## Pictures in the README
+
+`docs/img/row-above.jpg` (photo 8), `docs/img/how.jpg` and `docs/img/demo.gif` (photo 3), and the strip of the board visible in `docs/img/screens.jpg` (photo 3) are adapted from photos by Ravi Dwivedi: cropped, dimmed, with outlines and text added. These four files are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under this repository's licence.
