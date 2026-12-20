@@ -67,20 +67,7 @@ Then use your finger: cover the platform on any board and scan again. For a phot
 
 It never asks "which number is closest?" Every check below can stop the scan.
 
-```mermaid
-flowchart TD
-  A["📷 Read every word on the board, and where it sits"] --> C{"Your exact number,<br/>once on the board?"}
-  C -- yes --> D{"Exactly one platform<br/>on the same row?"}
-  D -- yes --> E{"Read again:<br/>same answer?"}
-  E -- yes --> F{"Three frames<br/>agree?"}
-  F -- yes --> G["✅ <b>Platform 6</b><br/>see · hear · feel"]
-  C -- no --> R["✋ <b>Scan again</b><br/>no number given"]
-  D -- no --> R
-  E -- no --> R
-  F -- no --> R
-  style G fill:#74E5BD,stroke:#74E5BD,color:#060c15
-  style R fill:#FFD266,stroke:#FFD266,color:#060c15
-```
+![Decision diagram. 1: your exact train number, once on the board? 2: exactly one platform on the same row? 3: does a second read give the same answer? 4: do three separate frames agree? Four yeses give platform 6. Any no gives Scan again, with no platform shown or spoken.](docs/img/decides.png)
 
 - **Geometry, not nearness.** The platform must sit on the same tilt-corrected row as your number, in the platform column.
 - **A second read.** On ordinary boards the row is cut out, enlarged and read again without its neighbours. On LED boards our own small digit reader (about 72,000 weights, trained only on generated LED digits) must agree with Google's on-device reader.
