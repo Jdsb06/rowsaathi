@@ -202,4 +202,8 @@ Test9 repeats test8's cases, so it checks that the merge changed nothing; it is 
 
 ## Phone smoke test, merged build, 19 Dec 2026 (Redmi, debug build, `r7_crop` full-screen on a laptop, held sideways)
 
-11 scans of train 14208: English 6 scans (2 answered, platform 6, correct; 4 refused), Hindi 5 scans (0 answered, 5 refused). 0 wrong, no crash. English speech used the `en-in` voice and Hindi speech the offline `hi-in` voice. The Hindi spoken platform has not been confirmed because no Hindi scan answered. Source: `RowSaathiMetrics` and text-to-speech log lines on the phone; the log does not record the spoken words.
+11 scans of train 14208: English 6 scans (2 answered, platform 6, correct; 4 refused), Hindi 5 scans (0 answered, 5 refused). 0 wrong, no crash. English speech used the `en-in` voice and Hindi speech the offline `hi-in` voice. The Hindi spoken platform was not confirmed in this session because no Hindi scan answered. It was confirmed by ear on 20 Dec (see below). Source: `RowSaathiMetrics` and text-to-speech log lines on the phone; the log does not record the spoken words.
+
+## Phone check, signed release APK, 20 Dec 2026 (Redmi, airplane mode, `r7_crop` on a laptop, held sideways)
+
+22 scans of train 14208: 5 answered, all platform 6, **0 wrong**; 17 refused (`bench` log lines from `RowSaathiMetrics`; tap to answer 1.2, 1.9, 3.3, 3.6 and 4.0 s). The owner reports hearing the platform "6" spoken in both English and Hindi, and "scan again" on a covered board in Hindi. The log does not record language or the spoken words, so the Hindi claim rests on the owner's listening.
